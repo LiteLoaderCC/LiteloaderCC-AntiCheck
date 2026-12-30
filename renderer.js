@@ -568,7 +568,9 @@
         const defs = catalog.preferences || {};
         const prefs = state.preferences || {};
         const rows = [];
-        for (const key of ['region', 'hardware', 'display']) {
+        const removed = !!(state.umberFinch && state.umberFinch.removed);
+        const keys = removed ? ['hardware', 'display'] : ['region', 'hardware', 'display'];
+        for (const key of keys) {
           const def = defs[key];
           if (!def || !Array.isArray(def.options)) continue;
           const current = prefs[key] !== undefined ? prefs[key] : def.default;
