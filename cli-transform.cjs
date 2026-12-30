@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const profileValues = require('./profile-values.cjs');
 
 const pluginHome = path.dirname(__dirname);
 const configPath = path.join(pluginHome, 'anti-check-runtime.json');
@@ -302,14 +303,9 @@ function transformRequest({ url, method, headers, body }) {
   const kind = match(url, method);
   if (!kind) return null;
   const profile = loadProfile();
-  const ruleValue = (id) => {
-    const rule = cfg.rules && cfg.rules[id];
-    if (!rule || rule.mode !== 'fixed') return null;
-    return String(rule.value ?? '').trim();
-  };
-  const arch = ['x64', 'arm64'].includes(ruleValue('fact.d3')) ? ruleValue('fact.d3') : null;
-  const memory = Number.parseInt(ruleValue('fact.d7') || '', 10);
-  const memoryMB = Number.isFinite(memory) && memory > 0 ? memory : null;
+  const shared = profileValues.resolveProfile(cfg.rules);
+  const arch = shared.arch;
+  const memoryMB = shared.memoryMB;
   const flags = {
     process: switchEnabled(cfg, 'cli.rewriteProcess'),
     env: switchEnabled(cfg, 'cli.rewriteEnv'),

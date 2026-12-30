@@ -15,6 +15,23 @@
       cliSectionHint: 'Switches for rewriting Claude Code CLI telemetry and /v1/messages identifiers before they are sent.',
       enable: 'Enable Anti-block (desktop + CLI)',
       enableHint: 'One master switch for desktop device-check mocking and Claude Code CLI telemetry rewriting. Off passes everything through.',
+      siftTitle: 'Rewrite Sift browser beacons',
+      siftHint: 'Rewrites device fingerprint fields (device UUID, CPU threads, memory, screen, canvas/audio/WebGL hashes) in Sift 1×1 GIF beacons before they are sent. Account, session and page fields stay untouched; takes effect for later beacons. May affect anti-fraud risk signals.',
+      cardSift: 'Sift beacon',
+      siftSection: 'Sift browser beacon fields',
+      siftSectionHint: 'Control each device field in the Sift 1×1 GIF beacon. Account, session and page fields are not listed and stay untouched.',
+      siftPassPlaceholder: 'Original beacon value, not rewritten',
+      siftPassHint: 'Passthrough: this field is not rewritten',
+      siftOn: 'Rewriting',
+      siftOff: 'Not modified',
+      siftDetail: '{cores} threads · {memory} GB · {width}×{height} · rewritten {n}',
+      umberFinchRemovedDetail: 'Umber Finch removed since {version}',
+      removedThanksTitle: '🎉 Umber Finch has got the fuck out of Claude! (╯°□°）╯︵ ┻━┻',
+      removedThanksBody: 'Since 20.3155.2, Claude Desktop has kicked the Umber Finch device-check module the fuck out! Thank you to everyone who followed, shared, verified, and reported — it was our collective effort that forced Claude to remove this risk-control module. o(*≧▽≦)ツ',
+      enableCli: 'Enable CLI report rewriting',
+      enableCliHint: 'Controls Claude Code CLI telemetry and /v1/messages rewriting. The desktop Umber Finch device check has been removed.',
+      pageGuideRemoved: 'Umber Finch has been removed from Claude Desktop. These options control Claude Code CLI report rewriting and Sift browser beacon rewriting; leave anything you do not understand at its default.',
+      randomConfigHintRemoved: 'Generates a coherent profile for CLI rewriting and the Sift profile and stores it as fixed values. Clicking again rotates the Sift profile and cookie together.',
       randomConfig: 'Generate random profile',
       randomConfigHint: 'Generates a coherent ordinary-desktop profile and stores it as fixed values, and enables the two filters. Clicking again generates another profile; values do not change between checks.',
       regionPref: 'Region preference',
@@ -98,6 +115,23 @@
       cliSectionHint: 'Claude Code CLI 上报改写开关：遥测字段和 /v1/messages 中的设备/环境标识。',
       enable: '启用 Anti-block（桌面端 + CLI）',
       enableHint: '同时控制桌面设备检查 mock 和 Claude Code CLI 上报改写；关闭时全部透传。',
+      siftTitle: '改写 Sift 浏览器上报',
+      siftHint: '在 Sift 的 1×1 GIF 信标发出前改写其中的设备指纹字段（设备 UUID、CPU 线程、内存、屏幕、Canvas/音频/WebGL 哈希）；账号、会话和页面字段保持原样。对之后发出的信标生效；可能影响反欺诈风险信号。',
+      cardSift: 'Sift 浏览器信标',
+      siftSection: 'Sift 浏览器信标字段',
+      siftSectionHint: '逐项控制 Sift 1×1 GIF 信标里的设备字段；账号、会话和页面字段不在此列表，始终保持原样。',
+      siftPassPlaceholder: '保持原始信标值，不改写',
+      siftPassHint: '原样透传：该字段不参与改写',
+      siftOn: '改写中',
+      siftOff: '未修改',
+      siftDetail: '{cores} 线程 · {memory} GB · {width}×{height} · 已改写 {n} 次',
+      umberFinchRemovedDetail: '自 {version} 起已移除 Umber Finch',
+      removedThanksTitle: '🎉 Umber Finch 滚出 Claude 了！(╯°□°）╯︵ ┻━┻',
+      removedThanksBody: '自 20.3155.2 起，Claude 桌面端已经彻底把 Umber Finch 设备检查模块踢了出去！感谢每一位关注、转发、验证和反馈的朋友——是大家的共同努力，逼着 Claude 被迫去掉了这个风控模块。o(*≧▽≦)ツ',
+      enableCli: '启用 CLI 上报改写',
+      enableCliHint: '控制 Claude Code CLI 遥测和 /v1/messages 的上报改写；桌面端 Umber Finch 设备检查已被移除。',
+      pageGuideRemoved: 'Umber Finch 已从 Claude 桌面端移除。这里的选项控制 Claude Code CLI 上报改写和 Sift 浏览器信标改写；不确定的项保持默认即可。',
+      randomConfigHintRemoved: '生成一套用于 CLI 上报改写和 Sift 画像的随机配置并保存为固定值；再次点击会同时轮换 Sift 画像和 cookie。',
       randomConfig: '生成随机配置',
       randomConfigHint: '随机生成一套相互搭配的普通桌面环境并固定下来，同时打开两个过滤开关。再次点击会换一套；生成后每次检查不会变化。',
       regionPref: '地区偏好',
@@ -181,6 +215,23 @@
       cliSectionHint: 'Claude Code CLI 上報改寫開關：遙測欄位和 /v1/messages 中的裝置/環境識別。',
       enable: '啟用 Anti-block（桌面端 + CLI）',
       enableHint: '同時控制桌面裝置檢查 mock 和 Claude Code CLI 上報改寫；關閉時全部透傳。',
+      siftTitle: '改寫 Sift 瀏覽器上報',
+      siftHint: '在 Sift 的 1×1 GIF 信標發出前改寫其中的裝置指紋欄位（裝置 UUID、CPU 執行緒、記憶體、螢幕、Canvas/音訊/WebGL 雜湊）；帳號、會話和頁面欄位保持原樣。對之後發出的信標生效；可能影響反詐欺風險訊號。',
+      cardSift: 'Sift 瀏覽器信標',
+      siftSection: 'Sift 瀏覽器信標欄位',
+      siftSectionHint: '逐項控制 Sift 1×1 GIF 信標裡的裝置欄位；帳號、會話和頁面欄位不在此列表，始終保持原樣。',
+      siftPassPlaceholder: '保持原始信標值，不改寫',
+      siftPassHint: '原樣透傳：該欄位不參與改寫',
+      siftOn: '改寫中',
+      siftOff: '未修改',
+      siftDetail: '{cores} 執行緒 · {memory} GB · {width}×{height} · 已改寫 {n} 次',
+      umberFinchRemovedDetail: '自 {version} 起已移除 Umber Finch',
+      removedThanksTitle: '🎉 Umber Finch 滾出 Claude 了！(╯°□°）╯︵ ┻━┻',
+      removedThanksBody: '自 20.3155.2 起，Claude 桌面端已經徹底把 Umber Finch 裝置檢查模組踢了出去！感謝每一位關注、轉發、驗證和回報的朋友——是大家的共同努力，逼著 Claude 被迫去掉了這個風控模組。o(*≧▽≦)ツ',
+      enableCli: '啟用 CLI 上報改寫',
+      enableCliHint: '控制 Claude Code CLI 遙測和 /v1/messages 的上報改寫；桌面端 Umber Finch 裝置檢查已被移除。',
+      pageGuideRemoved: 'Umber Finch 已從 Claude 桌面端移除。這裡的選項控制 Claude Code CLI 上報改寫和 Sift 瀏覽器信標改寫；不確定的項目保持預設即可。',
+      randomConfigHintRemoved: '產生一套用於 CLI 上報改寫和 Sift 畫像的隨機設定並儲存為固定值；再次點擊會同時輪換 Sift 畫像和 cookie。',
       randomConfig: '產生隨機設定',
       randomConfigHint: '隨機產生一套相互搭配的普通桌面環境並固定下來，同時開啟兩個過濾開關。再次點擊會換一套；產生後每次檢查不會變化。',
       regionPref: '地區偏好',
@@ -364,9 +415,30 @@
         text: label,
       });
 
+      const buildSiftCard = () => {
+        const siftState = state.sift || {};
+        const siftStats = siftState.stats || {};
+        const siftProfile = siftState.profile;
+        const siftDetail = siftState.enabled && siftProfile
+          ? fmt(text.siftDetail, {
+            cores: siftProfile.cores,
+            memory: siftProfile.memory,
+            width: siftProfile.screenW,
+            height: siftProfile.screenH,
+            n: siftStats.rewrites || 0,
+          })
+          : '—';
+        return card(text.cardSift,
+          HTML('div', { style: 'display:flex;align-items:center;gap:7px;min-width:0;' },
+            statusIcon(siftState.enabled === true ? true : null),
+            HTML('strong', { style: 'font-size:14px;font-weight:600;', text: siftState.enabled ? text.siftOn : text.siftOff })),
+          HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:17px;', text: siftDetail }));
+      };
+
       function header() {
         const c = state.crypto || {};
         const stats = state.stats || {};
+        const removed = !!(state.umberFinch && state.umberFinch.removed);
         let statusLabel = text.stateUnknown;
         let statusOk = null;
         let statusDetail = '';
@@ -400,13 +472,20 @@
             HTML('strong', { style: 'font-size:14px;font-weight:600;', text: statusLabel })),
           HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:17px;', text: statusDetail || '—' }));
 
-        const versionValue = c.appVersion || text.versionEmpty;
-        const versionDetail = c.payloadSize
-          ? fmt(text.versionDetail, { size: formatBytes(c.payloadSize), hash: (c.payloadSha256 || '').slice(0, 12) + '…' })
-          : (c.payloadPath || '');
+        const versionValue = c.appVersion || (state.umberFinch && state.umberFinch.appVersion) || text.versionEmpty;
+        const versionDetail = removed
+          ? fmt(text.umberFinchRemovedDetail, { version: (state.umberFinch && state.umberFinch.removedFrom) || '20.3155.2' })
+          : c.payloadSize
+            ? fmt(text.versionDetail, { size: formatBytes(c.payloadSize), hash: (c.payloadSha256 || '').slice(0, 12) + '…' })
+            : (c.payloadPath || '');
         const versionCard = card(text.cardVersion,
           HTML('strong', { style: 'font-size:14px;font-weight:600;', text: versionValue }),
           HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:17px;overflow-wrap:anywhere;', text: versionDetail || '—' }));
+        if (removed) {
+          return HTML('div', { style: 'display:flex;flex-direction:column;gap:10px;' },
+            HTML('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;' },
+              versionCard, buildSiftCard()));
+        }
 
         const nativePatch = stats.workerPatch === true ? true : stats.workerPatch === false ? false : null;
         const hooksCard = card(text.cardHooks,
@@ -420,6 +499,8 @@
           HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;' },
             plainPill(fmt(text.countFacts, { n: stats.factPatches || 0 })),
             plainPill(fmt(text.countRules, { n: Object.keys(state.rules || {}).length }))));
+
+        const siftCard = buildSiftCard();
 
         const keyHex = c.keyHex || null;
         const keyBase64 = c.keyBase64 || null;
@@ -456,7 +537,7 @@
 
         return HTML('div', { style: 'display:flex;flex-direction:column;gap:10px;' },
           HTML('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;' },
-            decryptCard, versionCard, hooksCard, countsCard),
+            decryptCard, versionCard, hooksCard, countsCard, siftCard),
           c.state === 'ok'
             ? HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;padding:0 2px;', text: text.chunkNote })
             : null,
@@ -534,12 +615,15 @@
         }));
         preferenceHost.replaceChildren(...rows);
       };
+      const profileHint = HTML('span', {
+        class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.randomConfigHint,
+      });
       const profileTop = HTML('div', {
         style: 'display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;width:100%;',
       },
         HTML('div', { style: 'display:flex;flex-direction:column;gap:4px;flex:1 1 260px;min-width:0;' },
           HTML('h3', { style: 'margin:0;font-size:16px;line-height:22px;font-weight:700;', text: text.profileTitle }),
-          HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.randomConfigHint }),
+          profileHint,
           profileResult),
         HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;' },
           profileButton(text.randomConfig, 'generateRandomProfile', text.generated, { primary: true }),
@@ -644,10 +728,21 @@
         const add = (node) => next.append(node);
         refreshPreferences();
         add(profileCard);
+        const removed = !!(state.umberFinch && state.umberFinch.removed);
+        profileHint.textContent = removed ? text.randomConfigHintRemoved : text.randomConfigHint;
         statusNode = header();
         add(statusNode);
+        if (removed) {
+          add(HTML('div', {
+            class: 'llcc-card',
+            style: 'flex-direction:column;gap:4px;padding:12px 14px;border-color:color-mix(in srgb,#3fb950 45%,transparent);background:color-mix(in srgb,#3fb950 9%,transparent);',
+          },
+            HTML('strong', { style: 'font-size:14px;line-height:20px;font-weight:700;', text: text.removedThanksTitle }),
+            HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.removedThanksBody })));
+        }
 
         const observedFor = (item) => {
+          if (item.layer === 'sift') return undefined;
           const bucket = item.layer === 'outer'
             ? state.observed && state.observed.facts
             : item.layer === 'given'
@@ -661,6 +756,7 @@
           const observed = observedFor(item);
           const observedText = observed === undefined || observed === null ? '' : String(observed);
           const mode = rule.mode || 'pass';
+          const siftItem = item.layer === 'sift';
           const natural = item.natural === true;
           const naturalPreview = state.naturalValues && state.naturalValues[item.id];
           let value = '';
@@ -668,10 +764,12 @@
           let hint = '';
           if (mode === 'pass') {
             value = observedText;
-            placeholder = observedText !== ''
-              ? (item.placeholder || '')
-              : (natural ? text.naturalPlaceholder : text.notObserved);
-            hint = text.passReadonlyHint;
+            placeholder = siftItem
+              ? text.siftPassPlaceholder
+              : observedText !== ''
+                ? (item.placeholder || '')
+                : (natural ? text.naturalPlaceholder : text.notObserved);
+            hint = siftItem ? text.siftPassHint : text.passReadonlyHint;
           } else if (mode === 'random') {
             if (item.randomFixed !== undefined) {
               value = String(item.randomFixed);
@@ -686,6 +784,10 @@
               if (naturalPreview && naturalPreview.dynamic) {
                 placeholder = text.randomPlaceholder;
                 hint = text.naturalDynamicHint;
+              } else if (naturalPreview && naturalPreview.text !== undefined) {
+                value = String(naturalPreview.text);
+                placeholder = text.naturalPlaceholder;
+                hint = text.naturalOverrideHint;
               } else if (naturalPreview && naturalPreview.hex) {
                 value = naturalPreview.hex;
                 placeholder = text.naturalPlaceholder;
@@ -782,21 +884,27 @@
         };
 
         add(styleGroup(ui.group(text.settingsTitle,
-          ui.row({ title: text.enable, description: text.enableHint },
+          ui.row({ title: removed ? text.enableCli : text.enable, description: removed ? text.enableCliHint : text.enableHint },
             ui.toggle(state.antiBlock !== undefined ? state.antiBlock : state.enabled, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'antiBlock', on);
+            })),
+          ui.row({ title: text.siftTitle, description: text.siftHint },
+            ui.toggle(state.sift && state.sift.enabled === true, async (on) => {
+              state = await claudePlugins.invoke(PLUGIN_ID, 'setSift', on);
+              draw();
             })))));
 
         add(HTML('div', {
           class: 'llcc-muted',
           style: 'display:flex;flex-direction:column;gap:4px;padding:0 2px;font-size:12px;line-height:18px;',
         },
-          HTML('span', { text: text.pageGuide }),
+          HTML('span', { text: removed ? text.pageGuideRemoved : text.pageGuide }),
           HTML('span', { text: text.modeLegend })));
 
         const allGroups = catalog.groups || [];
-        const desktopGroups = allGroups.filter((group) => group.platform !== 'cli');
+        const desktopGroups = allGroups.filter((group) => group.platform === 'desktop');
         const cliGroups = allGroups.filter((group) => group.platform === 'cli');
+        const siftGroups = allGroups.filter((group) => group.platform === 'sift');
         const desktopOuterGroups = desktopGroups.filter((group) => group.module !== 'umber-finch');
         const desktopFinchGroups = desktopGroups.filter((group) => group.module === 'umber-finch');
         const platformHeading = (title, hint) => HTML('div', {
@@ -814,43 +922,51 @@
           hint ? HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: hint }) : null);
 
         add(filterBox);
-        addHeading(platformHeading(text.desktopSection, text.desktopSectionHint), () => {
-          for (const group of desktopOuterGroups) addGroup(group.id);
-          if (desktopFinchGroups.length) {
-            addHeading(moduleHeading(text.umberFinchSection, text.umberFinchSectionHint), () => {
-              for (const group of desktopFinchGroups) addGroup(group.id);
-            });
-          }
-        });
+        if (!removed) {
+          addHeading(platformHeading(text.desktopSection, text.desktopSectionHint), () => {
+            for (const group of desktopOuterGroups) addGroup(group.id);
+            if (desktopFinchGroups.length) {
+              addHeading(moduleHeading(text.umberFinchSection, text.umberFinchSectionHint), () => {
+                for (const group of desktopFinchGroups) addGroup(group.id);
+              });
+            }
+          });
 
-        const rawTemplate = state.rawRules && state.rawRules.length
-          ? state.rawRules
-          : (catalog.rawTemplate || []);
-        rawArea = HTML('textarea', {
-          class: 'llcc-field',
-          spellcheck: 'false',
-          style: 'width:min(720px,100%);height:160px;padding:8px 10px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;',
-        });
-        rawArea.value = JSON.stringify(rawTemplate, null, 2);
-        rawArea.defaultValue = rawArea.value; // to notice edits that are not saved
-        const rawControl = HTML('div', {
-          style: 'display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:min(720px,100%);',
-        }, rawArea, HTML('div', { style: 'display:flex;justify-content:flex-end;' },
-          ui.button(text.saveRaw, async () => {
-            let parsed;
-            try { parsed = JSON.parse(rawArea.value || '[]'); } catch { throw new Error(text.invalidJson); }
-            if (!Array.isArray(parsed)) throw new Error(text.invalidJson);
-            state = await claudePlugins.invoke(PLUGIN_ID, 'setRawRules', parsed);
-            draw();
-          })));
-        addSection(text.advanced, [{
-          node: ui.row({ title: text.rawTitle, description: text.rawHint }, rawControl),
-          words: searchable([text.rawTitle, text.advanced]),
-        }]);
+          const rawTemplate = state.rawRules && state.rawRules.length
+            ? state.rawRules
+            : (catalog.rawTemplate || []);
+          rawArea = HTML('textarea', {
+            class: 'llcc-field',
+            spellcheck: 'false',
+            style: 'width:min(720px,100%);height:160px;padding:8px 10px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;',
+          });
+          rawArea.value = JSON.stringify(rawTemplate, null, 2);
+          rawArea.defaultValue = rawArea.value; // to notice edits that are not saved
+          const rawControl = HTML('div', {
+            style: 'display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:min(720px,100%);',
+          }, rawArea, HTML('div', { style: 'display:flex;justify-content:flex-end;' },
+            ui.button(text.saveRaw, async () => {
+              let parsed;
+              try { parsed = JSON.parse(rawArea.value || '[]'); } catch { throw new Error(text.invalidJson); }
+              if (!Array.isArray(parsed)) throw new Error(text.invalidJson);
+              state = await claudePlugins.invoke(PLUGIN_ID, 'setRawRules', parsed);
+              draw();
+            })));
+          addSection(text.advanced, [{
+            node: ui.row({ title: text.rawTitle, description: text.rawHint }, rawControl),
+            words: searchable([text.rawTitle, text.advanced]),
+          }]);
+        }
 
         if (cliGroups.length) {
           addHeading(platformHeading(text.cliSection, text.cliSectionHint), () => {
             for (const group of cliGroups) addGroup(group.id);
+          });
+        }
+
+        if (siftGroups.length) {
+          addHeading(moduleHeading(text.siftSection, text.siftSectionHint), () => {
+            for (const group of siftGroups) addGroup(group.id);
           });
         }
 
@@ -863,8 +979,8 @@
 
       // Follow the main process while the page is shown. The rows are only drawn
       // again when that cannot interrupt someone who is editing them.
-      const statusOf = (s) => JSON.stringify([s.crypto, s.stats, s.rules]);
-      const rowsOf = (s) => JSON.stringify([s.observed, s.rules, s.rawRules, s.antiBlock, s.preferences]);
+      const statusOf = (s) => JSON.stringify([s.crypto, s.stats, s.rules, s.sift, s.umberFinch]);
+      const rowsOf = (s) => JSON.stringify([s.observed, s.rules, s.rawRules, s.antiBlock, s.preferences, s.sift && s.sift.enabled, s.umberFinch && s.umberFinch.removed]);
       let reading = false;
       const timer = setInterval(async () => {
         if (reading || document.visibilityState !== 'visible') return;
@@ -875,7 +991,7 @@
           if (state !== before) return; // changed here in the meantime
           const active = container.contains(document.activeElement) ? document.activeElement : null;
           const editing = (active === filterInput ? composing : active?.matches('input, select, textarea'))
-            || rawArea.value !== rawArea.defaultValue;
+            || !!(rawArea && rawArea.value !== rawArea.defaultValue);
           if (rowsOf(next) !== rowsOf(state) && !editing) {
             state = next;
             const { selectionStart, selectionEnd } = filterInput;

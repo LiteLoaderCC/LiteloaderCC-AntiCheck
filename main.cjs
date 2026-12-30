@@ -12,6 +12,8 @@ const catalog = require('./catalog.cjs');
 const outer = require('./outer.cjs');
 const decrypt = require('./decrypt.cjs');
 const proof = require('./proof.cjs');
+const sift = require('./sift.cjs');
+const createSiftHook = require('./sift-hook.cjs');
 
 const PLUGIN_ID = 'anti-check';
 // Known-working 32-byte umber-finch payload key (first 32 bytes of a captured
@@ -22,7 +24,14 @@ const BUILTIN_KEY_HEX = '89908c13caebf57114fc8ce7b4462821854f10c2a8d5213b2037b73
 
 // Off until the user turns it on: a new installation reports the original values.
 function defaultSettings() {
-  return { enabled: false, antiBlock: false, rules: {}, rawRules: [], preferences: catalog.normalizePreferences() };
+  return {
+    enabled: false,
+    antiBlock: false,
+    rules: {},
+    rawRules: [],
+    preferences: catalog.normalizePreferences(),
+    sift: { enabled: false, profile: null },
+  };
 }
 
 function normalizeSettings(value) {
@@ -49,12 +58,18 @@ function normalizeSettings(value) {
       }
     }
   }
+  const siftSrc = src.sift && typeof src.sift === 'object' && !Array.isArray(src.sift) ? src.sift : {};
+  const siftSettings = {
+    enabled: siftSrc.enabled === true,
+    profile: sift.normalizeProfile(siftSrc.profile),
+  };
   return {
     enabled,
     antiBlock: enabled,
     rules,
     rawRules: catalog.normalizeRawRules(src.rawRules),
     preferences: catalog.normalizePreferences(src.preferences),
+    sift: siftSettings,
   };
 }
 
@@ -491,6 +506,96 @@ module.exports = function (ctx) {
     } catch {}
   }
 
+  const siftHook = createSiftHook({
+    electron,
+    log,
+    getEnabled: () => !!(settings.sift && settings.sift.enabled),
+    getProfile: () => sift.effectiveProfile(settings.sift && settings.sift.profile, settings.rules),
+    getRules: () => settings.rules,
+  });
+
+  function siftCookieTargets() {
+    return [
+      { url: 'https://claude.ai/', domain: '.claude.ai' },
+      { url: 'https://claude.com/', domain: '.claude.com' },
+    ];
+  }
+
+  async function syncSiftCookies(profile) {
+    let sessions;
+    try { sessions = electron.session && electron.session.defaultSession; } catch { sessions = null; }
+    if (!sessions || !sessions.cookies) return;
+    const cookies = sessions.cookies;
+    let existing = [];
+    try { existing = await cookies.get({ name: '__ssid' }); } catch { existing = []; }
+    for (const cookie of existing || []) {
+      if (profile && cookie.value === profile.uuid) continue;
+      const host = String(cookie.domain || '').replace(/^\./, '');
+      if (!host) continue;
+      const scheme = cookie.secure === false ? 'http://' : 'https://';
+      const url = scheme + host + (cookie.path || '/');
+      try { await cookies.remove(url, cookie.name); } catch {}
+    }
+    if (!profile || !profile.uuid) return;
+    const expirationDate = Math.floor(Date.now() / 1000) + 4 * 365 * 24 * 60 * 60;
+    for (const target of siftCookieTargets()) {
+      try {
+        await cookies.set({
+          url: target.url,
+          domain: target.domain,
+          name: '__ssid',
+          value: profile.uuid,
+          path: '/',
+          secure: true,
+          expirationDate,
+        });
+      } catch (err) {
+        log('sift cookie set failed:', err && err.message ? err.message : err);
+      }
+    }
+  }
+
+  let siftCookieQueue = Promise.resolve();
+  let appliedSiftCookieUuid = null;
+
+  function queueSiftCookies(profile) {
+    siftCookieQueue = siftCookieQueue.then(() => syncSiftCookies(profile)).catch(() => {});
+    return siftCookieQueue;
+  }
+
+  function desiredSiftCookieUuid() {
+    if (!settings.sift || !settings.sift.enabled) return null;
+    const rule = settings.rules && settings.rules['sift.uuid'];
+    if (!rule || rule.mode !== 'fixed') return null;
+    const profile = sift.effectiveProfile(settings.sift.profile, settings.rules);
+    if (!profile) return null;
+    const value = sift.resolveFieldValue('sift.uuid', profile, rule);
+    return typeof value === 'string' ? value : null;
+  }
+
+  function updateSiftCookies() {
+    const desired = desiredSiftCookieUuid();
+    if (desired === appliedSiftCookieUuid) return;
+    appliedSiftCookieUuid = desired;
+    if (desired) queueSiftCookies({ uuid: desired });
+    else queueSiftCookies(null);
+  }
+
+  function ensureSiftRules(rules) {
+    const source = rules || {};
+    const siftItems = catalog.ITEMS.filter((item) => item.layer === 'sift');
+    const hasAny = siftItems.some((item) => Object.prototype.hasOwnProperty.call(source, item.id));
+    if (hasAny) return { ...source };
+    const next = { ...source };
+    for (const item of siftItems) next[item.id] = { mode: 'fixed', value: '' };
+    return next;
+  }
+
+  function applySiftRuntime() {
+    try { siftHook.refresh(); } catch {}
+    updateSiftCookies();
+  }
+
   function save(next) {
     const normalized = normalizeSettings(next);
     const saved = ctx.setSettings({
@@ -499,10 +604,39 @@ module.exports = function (ctx) {
       rules: normalized.rules,
       rawRules: normalized.rawRules,
       preferences: normalized.preferences,
+      sift: normalized.sift,
     });
     settings = normalizeSettings(saved && typeof saved === 'object' ? saved : normalized);
+    applySiftRuntime();
     writeRuntimeConfig();
     return viewState();
+  }
+
+  function versionParts(text) {
+    return String(text || '').split(/[.+-]/).slice(0, 3).map((part) => {
+      const n = Number.parseInt(part, 10);
+      return Number.isFinite(n) ? n : 0;
+    });
+  }
+
+  function compareVersions(a, b) {
+    const left = versionParts(a);
+    const right = versionParts(b);
+    for (let i = 0; i < 3; i += 1) {
+      const x = left[i] || 0;
+      const y = right[i] || 0;
+      if (x !== y) return x > y ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function umberFinchState() {
+    let appVersion = cryptoState && cryptoState.appVersion;
+    if (!appVersion) {
+      try { appVersion = electron.app && typeof electron.app.getVersion === 'function' ? electron.app.getVersion() : ''; } catch {}
+    }
+    const removed = compareVersions(appVersion, '20.3155.2') >= 0;
+    return { removed, removedFrom: '20.3155.2', appVersion: appVersion || '' };
   }
 
   function viewState() {
@@ -516,13 +650,22 @@ module.exports = function (ctx) {
       keyCapturedAt: shownKey ? shownKey.capturedAt : null,
       keySource: shownKey ? shownKey.source : null,
     };
+    const naturalPreviews = catalog.naturalPreviews(settings.rules);
+    const effectiveSift = sift.effectiveProfile(settings.sift.profile, settings.rules);
+    if (effectiveSift) Object.assign(naturalPreviews, sift.naturalPreviews(effectiveSift, settings.rules));
     return {
       enabled: settings.enabled,
       antiBlock: settings.enabled,
       rules: settings.rules,
       rawRules: settings.rawRules,
       preferences: settings.preferences,
-      naturalValues: catalog.naturalPreviews(settings.rules),
+      sift: {
+        enabled: settings.sift.enabled,
+        profile: sift.profileSummary(effectiveSift),
+        stats: siftHook.status(),
+      },
+      umberFinch: umberFinchState(),
+      naturalValues: naturalPreviews,
       crypto,
       observed: observedState(),
       stats: {
@@ -633,6 +776,7 @@ module.exports = function (ctx) {
   installHardwareHook();
   installNetHook();
   installForkHook();
+  try { siftHook.start(); } catch (err) { log('sift hook failed:', err && err.message ? err.message : err); }
   refreshCrypto();
   log('crypto state=' + cryptoState.state +
     (cryptoState.chunkIndex !== undefined ? ' chunk=' + (cryptoState.chunkIndex + 1) + '/' + cryptoState.chunkCount : '') +
@@ -672,20 +816,37 @@ module.exports = function (ctx) {
     return save({ ...settings, rules });
   });
   ctx.rpc.handle('generateRandomProfile', () => {
+    const rules = catalog.generateRandomProfileRules(settings.preferences);
     return save({
       ...settings,
       enabled: true,
       antiBlock: true,
-      rules: catalog.generateRandomProfileRules(settings.preferences),
+      rules,
+      sift: {
+        enabled: settings.sift.enabled,
+        profile: settings.sift.enabled ? sift.createProfile(rules, settings.preferences) : null,
+      },
     });
   });
   ctx.rpc.handle('applyRecommended', () => {
+    const rules = catalog.generateRandomProfileRules(settings.preferences);
     return save({
       ...settings,
       enabled: true,
       antiBlock: true,
-      rules: catalog.generateRandomProfileRules(settings.preferences),
+      rules,
+      sift: {
+        enabled: settings.sift.enabled,
+        profile: settings.sift.enabled ? sift.createProfile(rules, settings.preferences) : null,
+      },
     });
+  });
+  ctx.rpc.handle('setSift', (value) => {
+    const on = value === true;
+    let profile = settings.sift.profile;
+    if (on && !profile) profile = sift.createProfile(settings.rules, settings.preferences);
+    const rules = on ? ensureSiftRules(settings.rules) : settings.rules;
+    return save({ ...settings, rules, sift: { enabled: on, profile } });
   });
   ctx.rpc.handle('setPreference', (key, value) => {
     if (!catalog.PREFERENCES[key]) throw new Error('unknown preference: ' + key);
@@ -713,8 +874,38 @@ module.exports = function (ctx) {
     if (!nativeAddonPatched) {
       try { if (findMainNativeAddon()) log('hardware key hook installed on ready'); } catch {}
     }
+    if (settings.sift.enabled) {
+      let changed = false;
+      const beforeCount = Object.keys(settings.rules).length;
+      const migratedRules = ensureSiftRules(settings.rules);
+      if (Object.keys(migratedRules).length !== beforeCount) {
+        settings = normalizeSettings({ ...settings, rules: migratedRules });
+        changed = true;
+      }
+      if (!settings.sift.profile) {
+        const profile = sift.createProfile(settings.rules, settings.preferences);
+        settings = normalizeSettings({ ...settings, sift: { enabled: true, profile } });
+        changed = true;
+      }
+      if (changed) {
+        try {
+          ctx.setSettings({
+            enabled: settings.enabled,
+            antiBlock: settings.antiBlock,
+            rules: settings.rules,
+            rawRules: settings.rawRules,
+            preferences: settings.preferences,
+            sift: settings.sift,
+          });
+        } catch {}
+        writeRuntimeConfig();
+      }
+      updateSiftCookies();
+    }
+    try { siftHook.refresh(); } catch {}
     ctx.log('anti-check ready; rules=' + Object.keys(settings.rules).length +
       ' raw=' + settings.rawRules.length + ' netHook=' + stats.netHook +
-      ' forkHook=' + stats.forkHook + ' decrypt=' + cryptoState.state);
+      ' forkHook=' + stats.forkHook + ' decrypt=' + cryptoState.state +
+      ' sift=' + (settings.sift.enabled ? 'on' : 'off'));
   });
 };

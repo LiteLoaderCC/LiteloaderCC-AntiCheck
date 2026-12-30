@@ -803,7 +803,114 @@ const ITEMS = [
   },
 ];
 
-ITEMS.push(...extraInner.ITEMS);
+const SIFT_ITEMS = [
+  {
+    id: 'sift.uuid', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '设备 UUID', en: 'Device UUID' },
+    description: {
+      zh: 'Sift 的 uu 字段，也就是 __ssid cookie 里的设备标识；留空时使用当前 Sift 画像生成的 UUID，并同步写入 __ssid cookie。',
+      en: 'Sift uu field, the device ID stored in the __ssid cookie. Empty uses the UUID from the current Sift profile and syncs it into __ssid.',
+    },
+  },
+  {
+    id: 'sift.cores', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'CPU 线程数', en: 'CPU threads' },
+    description: {
+      zh: 'Sift 的 hc / fhc 字段（hardwareConcurrency）。留空时跟随随机配置的 CPU 线程数，与 CLI 共用同一份硬件画像。',
+      en: 'Sift hc / fhc fields (hardwareConcurrency). Empty follows the generated CPU threads, shared with the CLI hardware profile.',
+    },
+  },
+  {
+    id: 'sift.memory', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '内存容量', en: 'Memory' },
+    description: {
+      zh: 'Sift 的 fdm 字段（deviceMemory 档位，0.25 / 0.5 / 1 / 2 / 4 / 8 / 16 / 32 / 64 GB）。留空时跟随随机配置内存，与 CLI 的 constrainedMemory 同源。',
+      en: 'Sift fdm field (deviceMemory bucket, 0.25 / 0.5 / 1 / 2 / 4 / 8 / 16 / 32 / 64 GB). Empty follows the generated memory, same source as CLI constrainedMemory.',
+    },
+  },
+  {
+    id: 'sift.screen', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '屏幕分辨率', en: 'Screen resolution' },
+    description: {
+      zh: 'Sift 的 sw / sh / fsw / fsh 字段，格式 宽x高。留空时跟随随机配置的显示器分辨率。',
+      en: 'Sift sw / sh / fsw / fsh fields in WIDTHxHEIGHT form. Empty follows the generated display resolution.',
+    },
+  },
+  {
+    id: 'sift.window', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '窗口尺寸', en: 'Window size' },
+    description: {
+      zh: 'Sift 的 ow / oh 字段（outerWidth / outerHeight），格式 宽x高；会自动限制不超过同一次信标里的屏幕尺寸。',
+      en: 'Sift ow / oh fields (outerWidth / outerHeight) in WIDTHxHEIGHT form; clamped to the screen size reported in the same beacon.',
+    },
+  },
+  {
+    id: 'sift.colorDepth', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '色深', en: 'Color depth' },
+    description: {
+      zh: 'Sift 的 cd / fcd 字段，可选 24 / 30 / 32。',
+      en: 'Sift cd / fcd fields; 24, 30 or 32.',
+    },
+  },
+  {
+    id: 'sift.touchPoints', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '触控点数', en: 'Touch points' },
+    description: {
+      zh: 'Sift 的 tp / ftp 字段（maxTouchPoints），普通桌面通常为 0。',
+      en: 'Sift tp / ftp fields (maxTouchPoints); 0 for an ordinary desktop.',
+    },
+  },
+  {
+    id: 'sift.canvas', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'Canvas 哈希', en: 'Canvas hash' },
+    description: {
+      zh: 'Sift 的 cf 字段（canvas 指纹哈希）。手动值支持 32 位 hex，其他文本会按 MD5 处理。',
+      en: 'Sift cf field (canvas fingerprint hash). Manual values accept 32-hex; other text is MD5-hashed.',
+    },
+  },
+  {
+    id: 'sift.audio', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '音频指纹', en: 'Audio fingerprint' },
+    description: {
+      zh: 'Sift 的 fad 字段（OfflineAudioContext 音频指纹数值）。',
+      en: 'Sift fad field (OfflineAudioContext audio fingerprint value).',
+    },
+  },
+  {
+    id: 'sift.gpu', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'WebGL / GPU 哈希', en: 'WebGL / GPU hash' },
+    description: {
+      zh: 'Sift 的 fvch 字段（WebGL 厂商与渲染器信息的 MD5 哈希）。',
+      en: 'Sift fvch field (MD5 of the WebGL vendor and renderer).',
+    },
+  },
+  {
+    id: 'sift.math', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '数学指纹哈希', en: 'Math fingerprint hash' },
+    description: {
+      zh: 'Sift 的 fmf 字段（数学函数计算结果哈希）。',
+      en: 'Sift fmf field (hash of math-function results).',
+    },
+  },
+  {
+    id: 'sift.plugins', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '插件哈希', en: 'Plugins hash' },
+    description: {
+      zh: 'Sift 的 ph / fph 字段（浏览器插件列表哈希，两者分别生成不同的哈希）。',
+      en: 'Sift ph / fph fields (browser plugins hashes; generated as two different hashes).',
+    },
+  },
+  {
+    id: 'sift.mime', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'MIME 类型哈希', en: 'MIME types hash' },
+    description: {
+      zh: 'Sift 的 mh 字段（浏览器 MIME 类型列表哈希）。',
+      en: 'Sift mh field (browser MIME types hash).',
+    },
+  },
+];
+
+ITEMS.push(...extraInner.ITEMS, ...SIFT_ITEMS);
 const BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
 const GROUPS = [
   { id: 'outer', platform: 'desktop', module: 'outer', title: { zh: '外层上报字段（设备检查请求）', en: 'Outer report fields (device-check request)' },
@@ -832,6 +939,8 @@ const GROUPS = [
     description: { zh: 'Umber Finch 其余补充原生查询。每项下方标明了默认上报方式，通常保持默认即可。', en: 'Other supplemental Umber Finch native queries. Each row explains its default behavior; the defaults are usually fine.' } },
   { id: 'cli', platform: 'cli', title: { zh: 'CLI 上报字段（Claude Code）', en: 'CLI report fields (Claude Code)' },
     description: { zh: '控制 Claude Code CLI 上报改写：process 画像、env、tengu_init、CLI flags、权限字段和路径用户名；device_id、session_id、account_uuid 和 rh 保持原值。', en: 'Controls Claude Code CLI report rewriting: process profile, env, tengu_init, CLI flags, permission fields and path user names. device_id, session_id, account_uuid and rh are left unchanged.' } },
+  { id: 'sift', platform: 'sift', module: 'sift', title: { zh: 'Sift 浏览器信标字段', en: 'Sift browser beacon fields' },
+    description: { zh: '逐项控制 Sift 1×1 GIF 信标里的设备字段：原样透传＝不改写；每次随机＝每次信标重新生成；手动固定＝固定为输入值（留空时使用与当前画像/CLI 同步的自然合成值）。账号、会话和页面字段不在此列表，始终保持原样。', en: 'Controls the device fields in the Sift 1×1 GIF beacon one by one: Passthrough leaves the original value; Random each time generates a new value per beacon; Manual value fixes the value (empty uses the natural synthetic value synced with the current profile/CLI). Account, session and page fields are not listed here and stay untouched.' } },
 ];
 
 function parseBool(text, fallback = false) {
@@ -996,6 +1105,7 @@ function publicCatalog() {
 function naturalPreviews(rules) {
   const out = {};
   for (const item of ITEMS) {
+    if (item.layer === 'sift') continue;
     if (!item.natural || item.naturalDynamic) continue;
     const rule = normalizeRule(rules && rules[item.id]);
     if (rule.mode !== 'fixed' || rule.value !== '') continue;
@@ -1205,6 +1315,8 @@ function generateRandomProfileRules(inputPreferences) {
     if (Object.prototype.hasOwnProperty.call(values, item.id)) {
       rules[item.id] = { mode: 'fixed', value: valueToText(item, values[item.id]) };
     } else if (item.extraQuery && item.natural) {
+      rules[item.id] = { mode: 'fixed', value: '' };
+    } else if (item.layer === 'sift') {
       rules[item.id] = { mode: 'fixed', value: '' };
     }
   }
