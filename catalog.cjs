@@ -84,8 +84,6 @@ const DISPLAY_SETS = [
   ['3440x1440:100:100:e'],
   ['3840x2160:60:150:e'],
   ['1920x1200:60:125:e'],
-  ['1920x1080:60:100:e', '2560x1440:60:100:e'],
-  ['2560x1440:60:100:e', '3840x2160:60:150:e'],
 ];
 // Preferences persisted in plugin settings and shown below the profile buttons.
 // The region option list deliberately contains no China-related region.
@@ -1370,10 +1368,7 @@ function generateRandomProfileRules(inputPreferences) {
   const profile = pick(OS_PROFILES);
   const regionPool = REGION_PROFILES.filter((entry) => entry.country === preferences.region);
   const region = pick(regionPool.length ? regionPool : REGION_PROFILES.filter((entry) => entry.country === 'US'));
-  const displayPool = preferences.hardware === 'high'
-    ? DISPLAY_SETS.filter((set) => set.length > 1)
-    : DISPLAY_SETS.filter((set) => set.length === 1);
-  const displaySet = pick(displayPool.length ? displayPool : DISPLAY_SETS);
+  const displaySet = pick(DISPLAY_SETS);
   let boardPool = hardware.MOTHERBOARDS;
   if (preferences.hardware === 'entry') boardPool = boardPool.filter((entry) => entry.tier === 'low');
   else if (preferences.hardware === 'high') boardPool = boardPool.filter((entry) => entry.tier === 'high');
