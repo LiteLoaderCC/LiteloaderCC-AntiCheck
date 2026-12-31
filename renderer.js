@@ -40,8 +40,6 @@
       regionPrefHint: 'Generates matching locale, country code, time zone and language list for the chosen region.',
       hardwarePref: 'Hardware tier',
       hardwarePrefHint: 'Controls the performance tier of CPU, motherboard, GPU, memory and disk in the random profile.',
-      displayPref: 'Display layout',
-      displayPrefHint: 'Controls how many displays the random profile reports.',
       prefNote: 'Preferences apply the next time you click Generate random profile; existing fixed fields are not rewritten automatically.',
       resetAll: 'Reset to passthrough',
       profileTitle: 'Profile',
@@ -142,8 +140,6 @@
       regionPrefHint: '生成随机配置时按所选地区生成一致的 locale、国家代码、时区和首选语言列表。',
       hardwarePref: '硬件档位',
       hardwarePrefHint: '控制随机配置里 CPU、主板、显卡、内存和硬盘的性能档位。',
-      displayPref: '显示器布局',
-      displayPrefHint: '控制随机配置生成的显示器数量（单屏或双屏）。',
       prefNote: '偏好只影响之后点击「生成随机配置」的结果，不会自动改写当前已经固定的字段。',
       resetAll: '全部恢复原样',
       profileTitle: '配置方案',
@@ -244,8 +240,6 @@
       regionPrefHint: '產生隨機設定時按所選地區產生一致的 locale、國家代碼、時區和首選語言列表。',
       hardwarePref: '硬體檔位',
       hardwarePrefHint: '控制隨機設定裡 CPU、主機板、顯示卡、記憶體和硬碟的效能檔位。',
-      displayPref: '顯示器布局',
-      displayPrefHint: '控制隨機設定產生的顯示器數量（單螢幕或雙螢幕）。',
       prefNote: '偏好只影響之後點擊「產生隨機設定」的結果，不會自動改寫目前已經固定的欄位。',
       resetAll: '全部恢復原樣',
       profileTitle: '設定方案',
@@ -576,7 +570,7 @@
         const prefs = state.preferences || {};
         const rows = [];
         const removed = !!(state.umberFinch && state.umberFinch.removed);
-        const keys = removed ? ['hardware', 'display'] : ['region', 'hardware', 'display'];
+        const keys = removed ? ['hardware'] : ['region', 'hardware'];
         for (const key of keys) {
           const def = defs[key];
           if (!def || !Array.isArray(def.options)) continue;

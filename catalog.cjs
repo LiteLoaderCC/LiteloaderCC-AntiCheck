@@ -123,14 +123,6 @@ const PREFERENCES = {
       { value: 'high', label: { zh: '高性能', en: 'High-end' } },
     ],
   },
-  display: {
-    default: 'auto',
-    options: [
-      { value: 'auto', label: { zh: '自动', en: 'Auto' } },
-      { value: 'single', label: { zh: '单屏', en: 'Single' } },
-      { value: 'dual', label: { zh: '双屏', en: 'Dual' } },
-    ],
-  },
 };
 function normalizePreferences(input) {
   const src = input && typeof input === 'object' ? input : {};
@@ -1378,11 +1370,9 @@ function generateRandomProfileRules(inputPreferences) {
   const profile = pick(OS_PROFILES);
   const regionPool = REGION_PROFILES.filter((entry) => entry.country === preferences.region);
   const region = pick(regionPool.length ? regionPool : REGION_PROFILES.filter((entry) => entry.country === 'US'));
-  const displayPool = preferences.display === 'single'
-    ? DISPLAY_SETS.filter((set) => set.length === 1)
-    : preferences.display === 'dual'
-      ? DISPLAY_SETS.filter((set) => set.length > 1)
-      : DISPLAY_SETS;
+  const displayPool = preferences.hardware === 'high'
+    ? DISPLAY_SETS.filter((set) => set.length > 1)
+    : DISPLAY_SETS.filter((set) => set.length === 1);
   const displaySet = pick(displayPool.length ? displayPool : DISPLAY_SETS);
   let boardPool = hardware.MOTHERBOARDS;
   if (preferences.hardware === 'entry') boardPool = boardPool.filter((entry) => entry.tier === 'low');
