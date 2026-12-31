@@ -16,6 +16,13 @@ const sift = require('./sift.cjs');
 const createSiftHook = require('./sift-hook.cjs');
 
 const PLUGIN_ID = 'anti-check';
+// Sift fields added after the 21-field release; fieldsVersion 2 fills only these
+// so a field the user deliberately left as passthrough is not turned back on.
+const SIFT_V2_ADDED_IDS = [
+  'sift.ft', 'sift.to', 'sift.d', 'sift.l', 'sift.fl', 'sift.fte', 'sift.fts',
+  'sift.fcg', 'sift.fc', 'sift.fic', 'sift.ffc', 'sift.fm', 'sift.frm', 'sift.fhdr',
+  'sift.np', 'sift.nm', 'sift.fpdf',
+];
 // Known-working 32-byte umber-finch payload key (first 32 bytes of a captured
 // device_check_token grant). Used first so a fresh install can decrypt a
 // supported payload before waiting for a new grant. When a future app version
@@ -60,9 +67,21 @@ function normalizeSettings(value) {
     }
   }
   const siftSrc = src.sift && typeof src.sift === 'object' && !Array.isArray(src.sift) ? src.sift : {};
+  const rawSiftVersion = Number.isInteger(siftSrc.fieldsVersion) && siftSrc.fieldsVersion > 0 ? siftSrc.fieldsVersion : 1;
+  if (rawSiftVersion < 2) {
+    const siftItems = catalog.ITEMS.filter((item) => item.layer === 'sift');
+    const hasSiftState = siftItems.some((item) => Object.prototype.hasOwnProperty.call(rules, item.id))
+      || (siftSrc.profile !== null && siftSrc.profile !== undefined);
+    if (hasSiftState) {
+      for (const id of SIFT_V2_ADDED_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(rules, id)) rules[id] = { mode: 'fixed', value: '' };
+      }
+    }
+  }
   const siftSettings = {
     enabled: siftSrc.enabled === true,
     profile: sift.normalizeProfile(siftSrc.profile),
+    fieldsVersion: Math.max(2, rawSiftVersion),
   };
   return {
     enabled,

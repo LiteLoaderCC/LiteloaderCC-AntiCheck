@@ -972,6 +972,142 @@ const SIFT_ITEMS = [
       en: 'Sift mh field (browser MIME types hash).',
     },
   },
+  {
+    id: 'sift.ft', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '时区名（ft）', en: 'Time zone name (ft)' },
+    description: {
+      zh: 'Sift 的 ft 字段（Intl.DateTimeFormat().resolvedOptions().timeZone，IANA 时区名）；留空时跟随随机配置的时区。',
+      en: 'Sift ft field (Intl.DateTimeFormat().resolvedOptions().timeZone, an IANA zone name). Empty follows the generated time zone.',
+    },
+  },
+  {
+    id: 'sift.to', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '时区偏移（to）', en: 'Time zone offset (to)' },
+    description: {
+      zh: 'Sift 的 to 字段（Date.getTimezoneOffset()，单位为分钟，UTC+8 为 -480）；留空时按当前时区实时计算。',
+      en: 'Sift to field (Date.getTimezoneOffset() in minutes; UTC+8 is -480). Empty is calculated from the current time zone.',
+    },
+  },
+  {
+    id: 'sift.d', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '夏令时偏移（d）', en: 'DST offset (d)' },
+    description: {
+      zh: 'Sift 的 d 字段（冬夏时差，单位为分钟，通常为 0 或 60）；留空时按当前时区实时计算。',
+      en: 'Sift d field (difference between standard and daylight offsets in minutes, usually 0 or 60). Empty is calculated from the current time zone.',
+    },
+  },
+  {
+    id: 'sift.l', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '首选语言（l）', en: 'Primary language (l)' },
+    description: {
+      zh: 'Sift 的 l 字段（navigator.language）；留空时跟随随机配置的首选语言（来自地区预设的语言列表）。',
+      en: 'Sift l field (navigator.language). Empty follows the generated primary language from the region profile.',
+    },
+  },
+  {
+    id: 'sift.fl', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '语言列表哈希（fl）', en: 'Languages hash (fl)' },
+    description: {
+      zh: 'Sift 的 fl 字段（语言列表的 MD5 哈希）；留空时按当前首选语言计算 MD5。',
+      en: 'Sift fl field (MD5 of the languages list). Empty is the MD5 of the current primary language.',
+    },
+  },
+  {
+    id: 'sift.fte', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '触控事件支持（fte）', en: 'Touch event support (fte)' },
+    description: {
+      zh: 'Sift 的 fte 字段（FingerprintJS touchSupport.touchEvent）；留空时由触控点数 tp 推断（>0 为 true）。',
+      en: 'Sift fte field (FingerprintJS touchSupport.touchEvent). Empty is derived from touch points tp (>0 is true).',
+    },
+  },
+  {
+    id: 'sift.fts', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'ontouchstart 支持（fts）', en: 'Touch start support (fts)' },
+    description: {
+      zh: 'Sift 的 fts 字段（FingerprintJS touchSupport.touchStart）；留空时由触控点数 tp 推断。',
+      en: 'Sift fts field (FingerprintJS touchSupport.touchStart). Empty is derived from touch points tp.',
+    },
+  },
+  {
+    id: 'sift.fcg', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '色域（fcg）', en: 'Color gamut (fcg)' },
+    description: {
+      zh: 'Sift 的 fcg 字段（matchMedia color-gamut），可选 srgb / p3 / rec2020；留空时为 srgb。',
+      en: 'Sift fcg field (matchMedia color-gamut); srgb, p3 or rec2020. Empty is srgb.',
+    },
+  },
+  {
+    id: 'sift.fc', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '对比度（fc）', en: 'Contrast (fc)' },
+    description: {
+      zh: 'Sift 的 fc 字段（prefers-contrast），可选 -1 / 0 / 1 / 10；留空时为 0。',
+      en: 'Sift fc field (prefers-contrast); -1, 0, 1 or 10. Empty is 0.',
+    },
+  },
+  {
+    id: 'sift.fic', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '反色偏好（fic）', en: 'Inverted colors (fic)' },
+    description: {
+      zh: 'Sift 的 fic 字段（inverted-colors）；原信标没有该参数时不会新增，留空时保持原始状态。',
+      en: 'Sift fic field (inverted-colors). Absent parameters are not added; empty keeps the original state.',
+    },
+  },
+  {
+    id: 'sift.ffc', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '强制颜色（ffc）', en: 'Forced colors (ffc)' },
+    description: {
+      zh: 'Sift 的 ffc 字段（forced-colors），默认 false。',
+      en: 'Sift ffc field (forced-colors); default false.',
+    },
+  },
+  {
+    id: 'sift.fm', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '单色强度（fm）', en: 'Monochrome (fm)' },
+    description: {
+      zh: 'Sift 的 fm 字段（monochrome，0–100），默认 0。',
+      en: 'Sift fm field (monochrome, 0–100); default 0.',
+    },
+  },
+  {
+    id: 'sift.frm', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '减少动态效果（frm）', en: 'Reduced motion (frm)' },
+    description: {
+      zh: 'Sift 的 frm 字段（prefers-reduced-motion），默认 false。',
+      en: 'Sift frm field (prefers-reduced-motion); default false.',
+    },
+  },
+  {
+    id: 'sift.fhdr', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'HDR 动态范围（fhdr）', en: 'HDR dynamic range (fhdr)' },
+    description: {
+      zh: 'Sift 的 fhdr 字段（dynamic-range），默认 false。',
+      en: 'Sift fhdr field (dynamic-range); default false.',
+    },
+  },
+  {
+    id: 'sift.np', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '插件数量（np）', en: 'Plugin count (np)' },
+    description: {
+      zh: 'Sift 的 np 字段（navigator.plugins.length），默认 5；与 ph / fph 配套。',
+      en: 'Sift np field (navigator.plugins.length); default 5; pairs with ph / fph.',
+    },
+  },
+  {
+    id: 'sift.nm', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'MIME 类型数量（nm）', en: 'MIME type count (nm)' },
+    description: {
+      zh: 'Sift 的 nm 字段（navigator.mimeTypes.length），默认 2；与 mh 配套。',
+      en: 'Sift nm field (navigator.mimeTypes.length); default 2; pairs with mh.',
+    },
+  },
+  {
+    id: 'sift.fpdf', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'PDF 查看器（fpdf）', en: 'PDF viewer (fpdf)' },
+    description: {
+      zh: 'Sift 的 fpdf 字段（pdfViewerEnabled），默认 true。',
+      en: 'Sift fpdf field (pdfViewerEnabled); default true.',
+    },
+  },
 ];
 
 ITEMS.push(...extraInner.ITEMS, ...SIFT_ITEMS);
@@ -1004,7 +1140,7 @@ const GROUPS = [
   { id: 'cli', platform: 'cli', title: { zh: 'CLI 上报字段（Claude Code）', en: 'CLI report fields (Claude Code)' },
     description: { zh: '控制 Claude Code CLI 上报改写：process 画像、env、tengu_init、CLI flags、权限字段和路径用户名；device_id、session_id、account_uuid 和 rh 保持原值。', en: 'Controls Claude Code CLI report rewriting: process profile, env, tengu_init, CLI flags, permission fields and path user names. device_id, session_id, account_uuid and rh are left unchanged.' } },
   { id: 'sift', platform: 'sift', module: 'sift', title: { zh: 'Sift 浏览器信标字段', en: 'Sift browser beacon fields' },
-    description: { zh: '逐项控制 Sift 1×1 GIF 信标中实际改写的 21 个设备字段：原样透传＝不改写；每次随机＝每次信标重新生成；手动固定＝固定为输入值（留空时使用与当前画像/CLI 同步的自然合成值）。其余账号、会话、页面与环境参数不在列表中，始终保持原样。', en: 'Controls the 21 device fields actually rewritten in the Sift 1×1 GIF beacon one by one: Passthrough leaves the original value; Random each time regenerates per beacon; Manual value fixes the value (empty uses the natural synthetic value synced with the profile/CLI). The other account, session, page and environment parameters are not listed and stay untouched.' } },
+    description: { zh: '逐项控制 Sift 1×1 GIF 信标中实际改写的 38 个设备/环境字段：原样透传＝不改写；每次随机＝每次信标重新生成；手动固定＝固定为输入值（留空时使用与当前画像/CLI 同步的自然合成值）。其余账号、会话、页面、平台锚点与完整性参数不在列表中，始终保持原样。', en: 'Controls the 38 device/environment fields actually rewritten in the Sift 1×1 GIF beacon one by one: Passthrough leaves the original value; Random each time regenerates per beacon; Manual value fixes the value (empty uses the natural synthetic value synced with the profile/CLI). The remaining account, session, page, platform-anchor and integrity parameters are not listed and stay untouched.' } },
 ];
 
 function parseBool(text, fallback = false) {

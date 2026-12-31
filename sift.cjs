@@ -16,6 +16,17 @@ const even = (n, min, max) => {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEMORY_VALUES = [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
 const COLOR_DEPTHS = [24, 30, 32];
+const COLOR_GAMUTS = ['srgb', 'p3', 'rec2020'];
+const CONTRAST_VALUES = [-1, 0, 1, 10];
+const TIMEZONE_PRESETS = [
+  'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+  'America/Toronto', 'Europe/London', 'Europe/Berlin', 'Europe/Paris', 'Europe/Zurich',
+  'Asia/Tokyo', 'Asia/Singapore', 'Asia/Seoul', 'Australia/Sydney', 'Pacific/Auckland',
+];
+const LANGUAGE_PRESETS = [
+  'en-US', 'en-GB', 'en-CA', 'en-AU', 'en-SG', 'de-DE', 'fr-FR', 'es-ES',
+  'it-IT', 'nl-NL', 'ja-JP', 'ko-KR', 'sv-SE', 'pl-PL',
+];
 
 const SCREEN_PRESETS = [
   [1920, 1080], [2560, 1440], [1440, 900], [1680, 1050], [2880, 1800], [3840, 2160],
@@ -66,6 +77,37 @@ function parseHashText(text) {
   const value = String(text ?? '').trim();
   if (/^[0-9a-f]{32}$/i.test(value)) return value.toLowerCase();
   return md5(value);
+}
+
+function parseBoolean(text) {
+  const v = String(text).trim().toLowerCase();
+  if (['true', '1', 'yes', 'on'].includes(v)) return true;
+  if (['false', '0', 'no', 'off'].includes(v)) return false;
+  return null;
+}
+
+function timezoneOffsetEast(timeZone, date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' }).formatToParts(date);
+    const name = (parts.find((part) => part.type === 'timeZoneName') || {}).value || '';
+    if (!name || name === 'GMT' || name === 'UTC') return 0;
+    const match = /GMT([+-])(\d{2}):?(\d{2})?/.exec(name);
+    if (!match) return 0;
+    return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] || 0));
+  } catch {
+    return 0;
+  }
+}
+
+function jsTimezoneOffset(timeZone, date = new Date()) {
+  return -timezoneOffsetEast(timeZone, date);
+}
+
+function dstOffsetFor(timeZone, date = new Date()) {
+  const year = date.getFullYear();
+  const jan = timezoneOffsetEast(timeZone, new Date(Date.UTC(year, 0, 1)));
+  const jul = timezoneOffsetEast(timeZone, new Date(Date.UTC(year, 6, 1)));
+  return Math.abs(Math.abs(jan) - Math.abs(jul));
 }
 
 // Each beacon query key has its own rule. Natural values come from the shared
@@ -250,6 +292,140 @@ const FIELD_DEFS = {
     entries: (v) => ({ mh: v }),
     preview: (v) => String(v),
   },
+  'sift.ft': {
+    natural: (p) => p.timezone,
+    random: (ctx) => sampleBundle(ctx, 'timezone', () => pick(TIMEZONE_PRESETS)),
+    parse: (text) => { const v = String(text).trim(); return profileValues.validTimezone(v) ? v : null; },
+    entries: (v) => ({ ft: v }),
+    preview: (v) => String(v),
+  },
+  'sift.to': {
+    natural: (p) => jsTimezoneOffset(p.timezone),
+    random: (ctx) => jsTimezoneOffset(sampleBundle(ctx, 'timezone', () => pick(TIMEZONE_PRESETS))),
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= -840 && n <= 840 ? n : null;
+    },
+    entries: (v) => ({ to: v }),
+    preview: (v) => String(v),
+  },
+  'sift.d': {
+    natural: (p) => dstOffsetFor(p.timezone),
+    random: (ctx) => dstOffsetFor(sampleBundle(ctx, 'timezone', () => pick(TIMEZONE_PRESETS))),
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 180 ? n : null;
+    },
+    entries: (v) => ({ d: v }),
+    preview: (v) => String(v),
+  },
+  'sift.l': {
+    natural: (p) => p.language,
+    random: (ctx) => sampleBundle(ctx, 'language', () => pick(LANGUAGE_PRESETS)),
+    parse: (text) => { const v = String(text).trim(); return profileValues.validLanguage(v) ? v : null; },
+    entries: (v) => ({ l: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fl': {
+    natural: (p) => md5(p.language),
+    random: (ctx) => md5(sampleBundle(ctx, 'language', () => pick(LANGUAGE_PRESETS))),
+    parse: (text) => parseHashText(text),
+    entries: (v) => ({ fl: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fte': {
+    natural: (p) => p.touchPoints > 0,
+    random: (ctx) => sampleBundle(ctx, 'touchPoints', () => pick([0, 0, 0, 1, 5, 10])) > 0,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ fte: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fts': {
+    natural: (p) => p.touchPoints > 0,
+    random: (ctx) => sampleBundle(ctx, 'touchPoints', () => pick([0, 0, 0, 1, 5, 10])) > 0,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ fts: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fcg': {
+    natural: () => 'srgb',
+    random: () => pick(['srgb', 'srgb', 'p3']),
+    parse: (text) => { const v = String(text).trim().toLowerCase(); return COLOR_GAMUTS.includes(v) ? v : null; },
+    entries: (v) => ({ fcg: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fc': {
+    natural: () => 0,
+    random: () => pick([0, 0, 0, 1]),
+    parse: (text) => { const n = Number(String(text).trim()); return CONTRAST_VALUES.includes(n) ? n : null; },
+    entries: (v) => ({ fc: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fic': {
+    natural: () => undefined,
+    random: () => false,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ fic: v }),
+    preview: (v) => String(v),
+  },
+  'sift.ffc': {
+    natural: () => false,
+    random: () => false,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ ffc: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fm': {
+    natural: () => 0,
+    random: () => 0,
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+    },
+    entries: (v) => ({ fm: v }),
+    preview: (v) => String(v),
+  },
+  'sift.frm': {
+    natural: () => false,
+    random: () => false,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ frm: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fhdr': {
+    natural: () => false,
+    random: () => false,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ fhdr: v }),
+    preview: (v) => String(v),
+  },
+  'sift.np': {
+    natural: () => 5,
+    random: () => 5,
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+    },
+    entries: (v) => ({ np: v }),
+    preview: (v) => String(v),
+  },
+  'sift.nm': {
+    natural: () => 2,
+    random: () => 2,
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+    },
+    entries: (v) => ({ nm: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fpdf': {
+    natural: () => true,
+    random: () => true,
+    parse: (text) => parseBoolean(text),
+    entries: (v) => ({ fpdf: v }),
+    preview: (v) => String(v),
+  },
 };
 const FIELD_IDS = Object.keys(FIELD_DEFS);
 
@@ -261,6 +437,8 @@ function createProfile(rules, preferences) {
   const outerW = even(screenW * (0.62 + crypto.randomInt(25) / 100), 800, screenW);
   const outerH = even(screenH * (0.58 + crypto.randomInt(25) / 100), 600, screenH);
   const gpu = pick(GPU_RENDERERS);
+  const timezone = shared.timezone || 'America/New_York';
+  const language = shared.language || 'en-US';
   return {
     version: 1,
     uuid: crypto.randomUUID(),
@@ -279,6 +457,8 @@ function createProfile(rules, preferences) {
     pluginsHash: hex32(),
     pluginsStableHash: hex32(),
     mimeHash: hex32(),
+    timezone,
+    language,
     createdAt: Date.now(),
   };
 }
@@ -296,6 +476,10 @@ function normalizeProfile(input) {
   if (!hex(input.canvasHash) || !hex(input.gpuHash) || !hex(input.mathHash)) return null;
   if (!hex(input.pluginsHash) || !hex(input.pluginsStableHash) || !hex(input.mimeHash)) return null;
   if (!num(input.audioHash, 0, 1e6)) return null;
+  const timezone = typeof input.timezone === 'string' && profileValues.validTimezone(input.timezone)
+    ? input.timezone.trim() : 'America/New_York';
+  const language = typeof input.language === 'string' && profileValues.validLanguage(input.language)
+    ? input.language.trim() : 'en-US';
   return {
     version: 1,
     uuid: input.uuid.toLowerCase(),
@@ -314,6 +498,8 @@ function normalizeProfile(input) {
     pluginsHash: input.pluginsHash.toLowerCase(),
     pluginsStableHash: input.pluginsStableHash.toLowerCase(),
     mimeHash: input.mimeHash.toLowerCase(),
+    timezone,
+    language,
     createdAt: num(input.createdAt, 0, 9e15) ? input.createdAt : Date.now(),
   };
 }
@@ -362,7 +548,9 @@ function naturalPreviews(profile, rules) {
     const r = normalizeRuleLike(rules && rules[id]);
     if (r.mode !== 'fixed' || r.value.trim() !== '') continue;
     try {
-      const text = FIELD_DEFS[id].preview(FIELD_DEFS[id].natural(profile));
+      const raw = FIELD_DEFS[id].natural(profile);
+      if (raw === undefined || raw === null) { out[id] = { empty: true }; continue; }
+      const text = FIELD_DEFS[id].preview(raw);
       if (text !== undefined && text !== null) out[id] = { text: String(text) };
     } catch {}
   }
@@ -493,6 +681,8 @@ function effectiveProfile(profile, rules) {
     next.screenW = shared.display[0];
     next.screenH = shared.display[1];
   }
+  if (shared.timezone !== null) next.timezone = shared.timezone;
+  if (shared.language !== null) next.language = shared.language;
   next.outerW = Math.min(next.outerW, next.screenW);
   next.outerH = Math.min(next.outerH, next.screenH);
   return normalizeProfile(next) || base;
