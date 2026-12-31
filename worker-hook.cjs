@@ -14,6 +14,10 @@ delete process.env.ANTI_CHECK_CONFIG;
 let logCount = 0;
 let mockCore = null;
 let mockCoreTried = false;
+const wrappedFunctions = new WeakSet();
+const patchedPorts = new WeakSet();
+const patchedParents = new WeakSet();
+const MESSAGE_METHODS = ['on', 'once', 'addListener', 'addEventListener'];
 
 function log(message) {
   if (logCount++ < 10) console.error('[anti-check] ' + message);
@@ -42,7 +46,7 @@ function writeStatus(ok, detail) {
       pid: process.pid,
       detail: detail || '',
     };
-    fs.writeFileSync(temp, JSON.stringify(status), 'utf8');
+    fs.writeFileSync(temp, JSON.stringify(status), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(temp, file);
   } catch {}
 }
@@ -50,9 +54,9 @@ function writeStatus(ok, detail) {
 function wrapAddon(addon) {
   const core = getMockCore();
   if (!core || !addon || typeof addon.umberFinchAsk !== 'function') return false;
-  if (addon.umberFinchAsk.__antiCheckWrapped) return true;
+  if (wrappedFunctions.has(addon.umberFinchAsk)) return true;
   const wrapped = core.wrapAsk(addon.umberFinchAsk, configPath, log);
-  wrapped.__antiCheckWrapped = true;
+  wrappedFunctions.add(wrapped);
   addon.umberFinchAsk = wrapped;
   return true;
 }
@@ -112,75 +116,77 @@ try {
   };
 } catch {}
 
-// Each task arrives on a transferred MessagePort. Wrap its message listener so
-// `umberFinch` given values can be replaced before the original worker reads them.
-function patchMessagePort(port) {
-  if (!port || typeof port.on !== 'function') return;
-  const wrap = (original) => function antiCheckPortOn(event, listener) {
-    if (event !== 'message' || typeof listener !== 'function') return original.call(this, event, listener);
-    return original.call(this, event, function antiCheckPortMessage(eventObj) {
+// Each task arrives on a transferred MessagePort. Wrap message listener
+// registration methods so `umberFinch` given values are replaced before the
+// original worker reads them.
+function wrapMessageMethod(original, onMessageEvent) {
+  const wrapped = function antiCheckMessageRegister(event, listener) {
+    if (event !== 'message' || typeof listener !== 'function') {
+      return original.apply(this, arguments);
+    }
+    const rest = Array.prototype.slice.call(arguments, 2);
+    const wrappedListener = function antiCheckMessageHandler(eventObj) {
       try {
-        const core = getMockCore();
-        if (core && eventObj && eventObj.data) core.applyGivenToTask(eventObj.data, configPath, log);
+        onMessageEvent(eventObj);
       } catch (err) {
-        log('given hook error: ' + (err && err.message ? err.message : String(err)));
+        log('message hook error: ' + (err && err.message ? err.message : String(err)));
       }
       return listener.call(this, eventObj);
-    });
+    };
+    return original.call(this, event, wrappedListener, ...rest);
   };
-  try {
-    const original = port.on;
-    const wrapped = wrap(original);
-    port.on = wrapped;
-    if (port.on === wrapped) {
-      try { port.__antiCheckPortPatched = true; } catch {}
-      return;
+  wrappedFunctions.add(wrapped);
+  return wrapped;
+}
+
+function patchTargetMethods(target, tracked, onMessageEvent) {
+  if (!target || tracked.has(target)) return false;
+  let patchedAny = false;
+  for (const method of MESSAGE_METHODS) {
+    let original;
+    try { original = target[method]; } catch { continue; }
+    if (typeof original !== 'function' || wrappedFunctions.has(original)) continue;
+    try {
+      const wrapped = wrapMessageMethod(original, onMessageEvent);
+      target[method] = wrapped;
+      if (target[method] === wrapped) {
+        patchedAny = true;
+        continue;
+      }
+    } catch {}
+    try {
+      const proto = Object.getPrototypeOf(target);
+      if (proto && typeof proto[method] === 'function' && !wrappedFunctions.has(proto[method])) {
+        const wrapped = wrapMessageMethod(proto[method], onMessageEvent);
+        proto[method] = wrapped;
+        if (proto[method] === wrapped) patchedAny = true;
+      }
+    } catch {}
+  }
+  if (patchedAny) tracked.add(target);
+  return patchedAny;
+}
+
+function patchMessagePort(port) {
+  if (!port) return;
+  patchTargetMethods(port, patchedPorts, (eventObj) => {
+    const core = getMockCore();
+    if (core && eventObj && eventObj.data) {
+      core.applyGivenToTask(eventObj.data, configPath, log);
     }
-  } catch {}
-  try {
-    const proto = Object.getPrototypeOf(port);
-    if (proto && typeof proto.on === 'function' && !proto.on.__antiCheckPortProto) {
-      const wrapped = wrap(proto.on);
-      wrapped.__antiCheckPortProto = true;
-      proto.on = wrapped;
-    }
-  } catch {}
+  });
 }
 
 function patchParentPort() {
   const parentPort = process.parentPort;
   if (!parentPort) return;
-  const wrap = (original) => function antiCheckParentOnce(event, listener) {
-    if (event !== 'message' || typeof listener !== 'function') return original.call(this, event, listener);
-    return original.call(this, event, function antiCheckParentMessage(eventObj) {
-      try {
-        const ports = eventObj && eventObj.ports;
-        if (ports && ports[0]) patchMessagePort(ports[0]);
-      } catch (err) {
-        log('port hook error: ' + (err && err.message ? err.message : String(err)));
-      }
-      return listener.call(this, eventObj);
-    });
-  };
-  try {
-    const original = parentPort.once;
-    if (typeof original === 'function') {
-      const wrapped = wrap(original);
-      parentPort.once = wrapped;
-      if (parentPort.once === wrapped) {
-        try { parentPort.__antiCheckParentPatched = true; } catch {}
-        return;
-      }
+  patchTargetMethods(parentPort, patchedParents, (eventObj) => {
+    const ports = eventObj && eventObj.ports;
+    if (!ports || typeof ports.length !== 'number') return;
+    for (let i = 0; i < ports.length; i++) {
+      if (ports[i]) patchMessagePort(ports[i]);
     }
-  } catch {}
-  try {
-    const proto = Object.getPrototypeOf(parentPort);
-    if (proto && typeof proto.once === 'function' && !proto.once.__antiCheckParentProto) {
-      const wrapped = wrap(proto.once);
-      wrapped.__antiCheckParentProto = true;
-      proto.once = wrapped;
-    }
-  } catch {}
+  });
 }
 
 try {

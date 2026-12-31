@@ -16,6 +16,7 @@ const sift = require('./sift.cjs');
 const createSiftHook = require('./sift-hook.cjs');
 
 const PLUGIN_ID = 'anti-check';
+const wrappedFunctions = new WeakSet();
 // Known-working 32-byte umber-finch payload key (first 32 bytes of a captured
 // device_check_token grant). Used first so a fresh install can decrypt a
 // supported payload before waiting for a new grant. When a future app version
@@ -78,9 +79,9 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
-function writeAtomic(file, text, mode) {
+function writeAtomic(file, text, mode = 0o600) {
   const temp = file + '.' + process.pid + '.tmp';
-  fs.writeFileSync(temp, text, mode ? { encoding: 'utf8', mode } : 'utf8');
+  fs.writeFileSync(temp, text, { encoding: 'utf8', mode });
   fs.renameSync(temp, file);
 }
 
@@ -350,18 +351,21 @@ module.exports = function (ctx) {
     return { facts: flatten(observedFactsPath), inner: flatten(observedInnerPath), given: flatten(observedGivenPath) };
   }
 
-  function rewriteDesktopDeviceHeader(init) {
-    if (!settings.enabled || !init || !init.headers) return null;
+  function rewriteDesktopDeviceHeader(input, init) {
+    if (!settings.enabled) return null;
+    const headers = (init && init.headers)
+      || (input && typeof input === 'object' ? input.headers : null);
+    if (!headers) return null;
     let fake = null;
     try { fake = require('./cli-transform.cjs').desktopDeviceId(); } catch { return null; }
     if (!fake) return null;
     try {
-      const headers = init.headers;
+      const baseInit = init && typeof init === 'object' ? init : {};
       if (typeof Headers !== 'undefined' && headers instanceof Headers) {
         if (!headers.has('anthropic-device-id')) return null;
         const next = new Headers(headers);
         next.set('anthropic-device-id', fake);
-        return { ...init, headers: next };
+        return { ...baseInit, headers: next };
       }
       if (Array.isArray(headers)) {
         let changed = false;
@@ -374,7 +378,7 @@ module.exports = function (ctx) {
             next.push(headers[i], headers[i + 1]);
           }
         }
-        return changed ? { ...init, headers: next } : null;
+        return changed ? { ...baseInit, headers: next } : null;
       }
       if (typeof headers === 'object') {
         let changed = false;
@@ -387,7 +391,7 @@ module.exports = function (ctx) {
             next[name] = value;
           }
         }
-        return changed ? { ...init, headers: next } : null;
+        return changed ? { ...baseInit, headers: next } : null;
       }
     } catch {}
     return null;
@@ -410,7 +414,7 @@ module.exports = function (ctx) {
 
   function patchHardwareAddon(addon) {
     if (!addon) return false;
-    if (addon.hardwareKeyGetOrCreate && addon.hardwareKeyGetOrCreate.__antiCheckHardwareWrapped) {
+    if (addon.hardwareKeyGetOrCreate && wrappedFunctions.has(addon.hardwareKeyGetOrCreate)) {
       nativeAddonPatched = true;
       return true;
     }
@@ -438,8 +442,8 @@ module.exports = function (ctx) {
       }
       return originalSign.call(this, alias, digest, ...rest);
     };
-    wrappedGet.__antiCheckHardwareWrapped = true;
-    wrappedSign.__antiCheckHardwareWrapped = true;
+    wrappedFunctions.add(wrappedGet);
+    wrappedFunctions.add(wrappedSign);
     try {
       addon.hardwareKeyGetOrCreate = wrappedGet;
       addon.hardwareKeySign = wrappedSign;
@@ -490,7 +494,7 @@ module.exports = function (ctx) {
     }
     try {
       const Module = require('node:module');
-      if (!Module._load.__antiCheckHardwareModuleHook) {
+      if (!wrappedFunctions.has(Module._load)) {
         const originalLoad = Module._load;
         const wrappedLoad = function antiCheckHardwareModuleLoad(request, parent, isMain) {
           const result = originalLoad.apply(this, arguments);
@@ -501,7 +505,7 @@ module.exports = function (ctx) {
           } catch {}
           return result;
         };
-        wrappedLoad.__antiCheckHardwareModuleHook = true;
+        wrappedFunctions.add(wrappedLoad);
         Module._load = wrappedLoad;
       }
     } catch {}
@@ -688,19 +692,21 @@ module.exports = function (ctx) {
     try {
       const net = electron.net;
       if (!net || typeof net.fetch !== 'function') { log('electron.net.fetch is unavailable'); return; }
-      if (net.fetch.__antiCheckWrapped) { stats.netHook = true; return; }
+      if (wrappedFunctions.has(net.fetch)) { stats.netHook = true; return; }
       const originalFetch = net.fetch;
       const wrapped = async function antiCheckFetch(input, init) {
         if (!outer.isDeviceCheckUrl(input)) {
           return originalFetch.apply(this, arguments);
         }
+        let nextInput = input;
         let nextInit = init;
         if (settings.enabled) {
-          const rewritten = rewriteDesktopDeviceHeader(init);
+          const rewritten = rewriteDesktopDeviceHeader(input, nextInit);
           if (rewritten) nextInit = rewritten;
         }
         let parsed = null;
-        const text = outer.requestBodyText(init);
+        const bodyInfo = await outer.readRequestBodyText(input, nextInit);
+        const text = bodyInfo && bodyInfo.text;
         if (text) {
           try { parsed = JSON.parse(text); } catch { parsed = null; }
           const syncR = parsed && parsed.sync && typeof parsed.sync.r === 'string' ? parsed.sync.r : null;
@@ -710,18 +716,36 @@ module.exports = function (ctx) {
           const patched = outer.patchRequestBody(text, settings);
           if (patched.changed) {
             parsed = JSON.parse(patched.text);
-            nextInit = dropContentLength({ ...(nextInit || {}), body: patched.text });
+            const baseInit = nextInit && typeof nextInit === 'object' ? nextInit : {};
+            if (bodyInfo.fromRequest && input && typeof input === 'object' && input.url) {
+              nextInput = input.url;
+              nextInit = dropContentLength({
+                method: baseInit.method || input.method,
+                headers: baseInit.headers || input.headers,
+                credentials: baseInit.credentials || input.credentials,
+                cache: baseInit.cache || input.cache,
+                redirect: baseInit.redirect || input.redirect,
+                referrer: baseInit.referrer || input.referrer,
+                referrerPolicy: baseInit.referrerPolicy || input.referrerPolicy,
+                mode: baseInit.mode || input.mode,
+                signal: baseInit.signal || input.signal,
+                ...baseInit,
+                body: patched.text,
+              });
+            } else {
+              nextInit = dropContentLength({ ...baseInit, body: patched.text });
+            }
             stats.factPatches++;
             stats.lastFactAt = Date.now();
           }
         }
-        const response = await originalFetch.call(this, input, nextInit);
+        const response = await originalFetch.call(this, nextInput, nextInit);
         let responseData = null;
         try { responseData = await response.clone().json(); } catch {}
         if (responseData && typeof responseData.g === 'string') captureGrant(responseData.g);
         return response;
       };
-      wrapped.__antiCheckWrapped = true;
+      wrappedFunctions.add(wrapped);
       net.fetch = wrapped;
       stats.netHook = true;
       log('net.fetch hook installed');
@@ -739,7 +763,7 @@ module.exports = function (ctx) {
         return;
       }
       const originalFork = utilityProcess.fork;
-      if (originalFork.__antiCheckWrapped) { stats.forkHook = true; return; }
+      if (wrappedFunctions.has(originalFork)) { stats.forkHook = true; return; }
       const hookPath = path.join(__dirname, 'worker-hook.cjs');
       if (!fs.existsSync(hookPath)) { log('worker-hook.cjs is missing'); return; }
       const wrapped = function antiCheckFork(modulePath, args, options) {
@@ -765,7 +789,7 @@ module.exports = function (ctx) {
         }
         return originalFork.apply(this, arguments);
       };
-      wrapped.__antiCheckWrapped = true;
+      wrappedFunctions.add(wrapped);
       utilityProcess.fork = wrapped;
       stats.forkHook = true;
       log('utilityProcess.fork hook installed');

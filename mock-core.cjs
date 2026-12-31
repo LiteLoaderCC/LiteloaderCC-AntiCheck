@@ -61,7 +61,7 @@ function recordObserved(configPath, item, result, log) {
       data[item.id] = { value: text, at: Date.now() };
     }
     const temp = file + '.' + process.pid + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify(data), 'utf8');
+    fs.writeFileSync(temp, JSON.stringify(data), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(temp, file);
   } catch (err) {
     log('observation write failed: ' + (err && err.message ? err.message : String(err)));
@@ -85,7 +85,7 @@ function recordObservedGiven(configPath, given, log) {
     }
     if (!changed) return;
     const temp = file + '.' + process.pid + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify(data), 'utf8');
+    fs.writeFileSync(temp, JSON.stringify(data), { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(temp, file);
   } catch (err) {
     log('given observation write failed: ' + (err && err.message ? err.message : String(err)));

@@ -16,7 +16,31 @@ function requestBodyText(init) {
   if (!init || init.body === undefined || init.body === null) return null;
   if (typeof init.body === 'string') return init.body;
   if (Buffer.isBuffer(init.body)) return init.body.toString('utf8');
+  if (init.body instanceof ArrayBuffer) return Buffer.from(init.body).toString('utf8');
+  if (ArrayBuffer.isView(init.body)) {
+    return Buffer.from(init.body.buffer, init.body.byteOffset, init.body.byteLength).toString('utf8');
+  }
   return null;
+}
+
+/**
+ * Read request body text from `init.body` (string, Buffer, TypedArray, ArrayBuffer)
+ * or by cloning a `Request`-like `input` when `init.body` is not provided.
+ */
+async function readRequestBodyText(input, init) {
+  const direct = requestBodyText(init);
+  if (direct !== null) return { text: direct, fromRequest: false };
+  if (init && init.body !== undefined && init.body !== null) return { text: null, fromRequest: false };
+  if (input && typeof input === 'object' && typeof input.clone === 'function' && typeof input.text === 'function') {
+    try {
+      const cloned = input.clone();
+      const text = await cloned.text();
+      return { text: typeof text === 'string' && text.length ? text : null, fromRequest: true };
+    } catch {
+      return { text: null, fromRequest: false };
+    }
+  }
+  return { text: null, fromRequest: false };
 }
 
 /**
@@ -52,5 +76,5 @@ function filterResponseData(data, settings) {
 
 module.exports = {
   HIDE_CONTEXT, HIDE_ATTESTATION,
-  isDeviceCheckUrl, requestBodyText, patchRequestBody, filterResponseData,
+  isDeviceCheckUrl, requestBodyText, readRequestBodyText, patchRequestBody, filterResponseData,
 };
