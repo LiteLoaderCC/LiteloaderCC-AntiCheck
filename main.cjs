@@ -37,8 +37,9 @@ function defaultSettings() {
 function normalizeSettings(value) {
   const src = value && typeof value === 'object' ? value : {};
   const rules = {};
-  if (src.rules && typeof src.rules === 'object') {
-    for (const [id, raw] of Object.entries(src.rules)) {
+  const sourceRules = sift.migrateLegacySiftRules(src.rules);
+  if (sourceRules && typeof sourceRules === 'object') {
+    for (const [id, raw] of Object.entries(sourceRules)) {
       const item = catalog.BY_ID.get(id);
       if (!item) continue;
       const rule = catalog.normalizeRule(raw);
@@ -565,11 +566,11 @@ module.exports = function (ctx) {
 
   function desiredSiftCookieUuid() {
     if (!settings.sift || !settings.sift.enabled) return null;
-    const rule = settings.rules && settings.rules['sift.uuid'];
+    const rule = settings.rules && settings.rules['sift.uu'];
     if (!rule || rule.mode !== 'fixed') return null;
     const profile = sift.effectiveProfile(settings.sift.profile, settings.rules);
     if (!profile) return null;
-    const value = sift.resolveFieldValue('sift.uuid', profile, rule);
+    const value = sift.resolveFieldValue('sift.uu', profile, rule);
     return typeof value === 'string' ? value : null;
   }
 

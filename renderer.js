@@ -16,10 +16,12 @@
       enable: 'Enable Anti-block (desktop + CLI)',
       enableHint: 'One master switch for desktop device-check mocking and Claude Code CLI telemetry rewriting. Off passes everything through.',
       siftTitle: 'Rewrite Sift browser beacons',
-      siftHint: 'Rewrites device fingerprint fields (device UUID, CPU threads, memory, screen, canvas/audio/WebGL hashes) in Sift 1×1 GIF beacons before they are sent. Account, session and page fields stay untouched; takes effect for later beacons. May affect anti-fraud risk signals.',
+      siftHint: 'Rewrites the {n} device fields that can be changed in Sift 1×1 GIF beacons before they are sent (device UUID, CPU threads, memory, screen/window size, color depth, touch points, canvas/audio/WebGL/math/plugins/MIME hashes). Account, session, page and environment fields stay untouched; takes effect for later beacons. May affect anti-fraud risk signals.',
       cardSift: 'Sift beacon',
       siftSection: 'Sift browser beacon fields',
-      siftSectionHint: 'Control each device field in the Sift 1×1 GIF beacon. Account, session and page fields are not listed and stay untouched.',
+      siftSectionHint: 'Controls the {n} device fields that can be rewritten in the Sift 1×1 GIF beacon (each row takes effect independently; paired fields stay consistent by default but do not auto-sync when edited manually). The remaining account, session, page and environment parameters are described at the bottom and stay untouched.',
+      siftOthersTitle: 'Parameters not rewritten',
+      siftOthersNote: 'From the two live captures, the remaining ~56 (login page) / 58 (after login) parameters stay untouched: account and session (bk, ui, S, P), page (t, u, rf, h, l, cs, v, r), basic browser environment (ua, platform, product, vendor, cookie/storage, notification, webdriver, adBlock, incognito detection), environment signals (fl, ft, fvf, fcg, fce, fpdf, fss, fls, fin, etc.), and timing/tamper checks (pfe, pf, pri, sri, tl, tr, ts, tb, z=z).',
       siftPassPlaceholder: 'Original beacon value, not rewritten',
       siftPassHint: 'Passthrough: this field is not rewritten',
       siftOn: 'Rewriting',
@@ -116,10 +118,12 @@
       enable: '启用 Anti-block（桌面端 + CLI）',
       enableHint: '同时控制桌面设备检查 mock 和 Claude Code CLI 上报改写；关闭时全部透传。',
       siftTitle: '改写 Sift 浏览器上报',
-      siftHint: '在 Sift 的 1×1 GIF 信标发出前改写其中的设备指纹字段（设备 UUID、CPU 线程、内存、屏幕、Canvas/音频/WebGL 哈希）；账号、会话和页面字段保持原样。对之后发出的信标生效；可能影响反欺诈风险信号。',
+      siftHint: '在 Sift 的 1×1 GIF 信标发出前改写其中的 {n} 个可修改设备字段（设备 UUID、CPU 线程、内存、屏幕/窗口尺寸、色深、触控点、Canvas/音频/WebGL/数学/插件/MIME 哈希）；账号、会话、页面和环境字段保持原样。对之后发出的信标生效；可能影响反欺诈风险信号。',
       cardSift: 'Sift 浏览器信标',
       siftSection: 'Sift 浏览器信标字段',
-      siftSectionHint: '逐项控制 Sift 1×1 GIF 信标里的设备字段；账号、会话和页面字段不在此列表，始终保持原样。',
+      siftSectionHint: '逐项控制 Sift 1×1 GIF 信标中可改写的 {n} 个设备字段（每行独立生效；成对字段默认由同一画像生成，手动修改不会联动）；其余账号、会话、页面与环境参数在列表底部说明，始终保持原样。',
+      siftOthersTitle: '未改写的信标参数',
+      siftOthersNote: '按两次实机抓包，其余约 56 个（登录页）/ 58 个（登录后）参数保持原样：账号与会话（bk、ui、S、P）、页面（t、u、rf、h、l、cs、v、r）、浏览器基础环境（ua、platform、product、vendor、cookie/storage、notification、webdriver、adBlock、无痕检测等）、环境信号（fl、ft、fvf、fcg、fce、fpdf、fss、fls、fin 等）以及时序/篡改检测（pfe、pf、pri、sri、tl、tr、ts、tb、z=z）。',
       siftPassPlaceholder: '保持原始信标值，不改写',
       siftPassHint: '原样透传：该字段不参与改写',
       siftOn: '改写中',
@@ -216,10 +220,12 @@
       enable: '啟用 Anti-block（桌面端 + CLI）',
       enableHint: '同時控制桌面裝置檢查 mock 和 Claude Code CLI 上報改寫；關閉時全部透傳。',
       siftTitle: '改寫 Sift 瀏覽器上報',
-      siftHint: '在 Sift 的 1×1 GIF 信標發出前改寫其中的裝置指紋欄位（裝置 UUID、CPU 執行緒、記憶體、螢幕、Canvas/音訊/WebGL 雜湊）；帳號、會話和頁面欄位保持原樣。對之後發出的信標生效；可能影響反詐欺風險訊號。',
+      siftHint: '在 Sift 的 1×1 GIF 信標發出前改寫其中的 {n} 個可修改裝置欄位（裝置 UUID、CPU 執行緒、記憶體、螢幕/視窗尺寸、色深、觸控點、Canvas/音訊/WebGL/數學/外掛/MIME 雜湊）；帳號、會話、頁面和環境欄位保持原樣。對之後發出的信標生效；可能影響反詐欺風險訊號。',
       cardSift: 'Sift 瀏覽器信標',
       siftSection: 'Sift 瀏覽器信標欄位',
-      siftSectionHint: '逐項控制 Sift 1×1 GIF 信標裡的裝置欄位；帳號、會話和頁面欄位不在此列表，始終保持原樣。',
+      siftSectionHint: '逐項控制 Sift 1×1 GIF 信標中可改寫的 {n} 個裝置欄位（每列獨立生效；成對欄位預設由同一畫像產生，手動修改不會連動）；其餘帳號、會話、頁面與環境參數在列表底部說明，始終保持原樣。',
+      siftOthersTitle: '未改寫的信標參數',
+      siftOthersNote: '按兩次實機抓包，其餘約 56 個（登入頁）/ 58 個（登入後）參數保持原樣：帳號與會話（bk、ui、S、P）、頁面（t、u、rf、h、l、cs、v、r）、瀏覽器基礎環境（ua、platform、product、vendor、cookie/storage、notification、webdriver、adBlock、無痕偵測等）、環境訊號（fl、ft、fvf、fcg、fce、fpdf、fss、fls、fin 等）以及時序/篡改偵測（pfe、pf、pri、sri、tl、tr、ts、tb、z=z）。',
       siftPassPlaceholder: '保持原始信標值，不改寫',
       siftPassHint: '原樣透傳：該欄位不參與改寫',
       siftOn: '改寫中',
@@ -391,6 +397,7 @@
         return;
       }
 
+      const siftItemCount = (catalog.items || []).filter((item) => item.layer === 'sift').length;
       const card = (label, valueNode, detailNode) => HTML('div', {
         class: 'llcc-card',
         style: 'flex-direction:column;gap:5px;padding:11px 13px;min-width:0;',
@@ -690,7 +697,9 @@
           section.node.style.display = shown.length ? '' : 'none';
         }
         for (const heading of headings) {
-          heading.node.style.display = heading.sections.some((section) => section.card.hasChildNodes()) ? 'flex' : 'none';
+          const shown = heading.sections.some((section) => section.card.hasChildNodes());
+          heading.node.style.display = shown ? 'flex' : 'none';
+          if (heading.footer) heading.footer.style.display = shown ? '' : 'none';
         }
         filterClear.style.display = filterInput.value ? 'flex' : 'none';
         filterStatus.style.display = message ? '' : 'none';
@@ -870,11 +879,12 @@
           add(node);
         };
         /** A heading that is shown as long as one of the sections added by `fill` is. */
-        const addHeading = (node, fill) => {
+        const addHeading = (node, fill, footer) => {
           const first = sections.length;
           add(node);
           fill();
-          headings.push({ node, sections: sections.slice(first) });
+          if (footer) add(footer);
+          headings.push({ node, sections: sections.slice(first), footer: footer || null });
         };
 
         const addGroup = (id) => {
@@ -890,7 +900,7 @@
             ui.toggle(state.antiBlock !== undefined ? state.antiBlock : state.enabled, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'antiBlock', on);
             })),
-          ui.row({ title: text.siftTitle, description: text.siftHint },
+          ui.row({ title: text.siftTitle, description: fmt(text.siftHint, { n: siftItemCount }) },
             ui.toggle(state.sift && state.sift.enabled === true, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setSift', on);
               draw();
@@ -967,9 +977,15 @@
         }
 
         if (siftGroups.length) {
-          addHeading(moduleHeading(text.siftSection, text.siftSectionHint), () => {
+          const siftOthersNote = HTML('div', {
+            class: 'llcc-muted',
+            style: 'display:flex;flex-direction:column;gap:3px;padding:0 2px;font-size:12px;line-height:18px;',
+          },
+            HTML('strong', { style: 'font-size:12px;line-height:18px;font-weight:600;', text: text.siftOthersTitle }),
+            HTML('span', { text: text.siftOthersNote }));
+          addHeading(moduleHeading(text.siftSection, fmt(text.siftSectionHint, { n: siftItemCount })), () => {
             for (const group of siftGroups) addGroup(group.id);
-          });
+          }, siftOthersNote);
         }
 
         applyFilter();

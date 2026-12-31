@@ -68,27 +68,49 @@ function parseHashText(text) {
   return md5(value);
 }
 
-// Each logical Sift field controls one or several query keys. Natural values
-// come from the profile (which itself follows the shared hardware rules).
+// Each beacon query key has its own rule. Natural values come from the shared
+// profile (which itself follows the hardware/display rules from the CLI).
+function sampleBundle(ctx, key, make) {
+  if (ctx && ctx[key] !== undefined) return ctx[key];
+  const value = make();
+  if (ctx) ctx[key] = value;
+  return value;
+}
+
+const parseDimension = (text, min, max) => {
+  const n = Number.parseInt(String(text).trim(), 10);
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+};
+
 const FIELD_DEFS = {
-  'sift.uuid': {
+  'sift.uu': {
     natural: (p) => p.uuid,
     random: () => crypto.randomUUID(),
     parse: (text) => { const v = String(text).trim(); return UUID_RE.test(v) ? v.toLowerCase() : null; },
     entries: (v) => ({ uu: v }),
     preview: (v) => String(v),
   },
-  'sift.cores': {
+  'sift.hc': {
     natural: (p) => p.cores,
-    random: () => pick(CORE_PRESETS),
+    random: (ctx) => sampleBundle(ctx, 'cores', () => pick(CORE_PRESETS)),
     parse: (text) => {
       const n = Number.parseInt(String(text).trim(), 10);
       return Number.isFinite(n) && n >= 2 && n <= 64 ? n : null;
     },
-    entries: (v) => ({ hc: v, fhc: v }),
+    entries: (v) => ({ hc: v }),
     preview: (v) => String(v),
   },
-  'sift.memory': {
+  'sift.fhc': {
+    natural: (p) => p.cores,
+    random: (ctx) => sampleBundle(ctx, 'cores', () => pick(CORE_PRESETS)),
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 2 && n <= 64 ? n : null;
+    },
+    entries: (v) => ({ fhc: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fdm': {
     natural: (p) => p.memory,
     random: () => pick(MEMORY_PRESETS),
     parse: (text) => {
@@ -100,45 +122,90 @@ const FIELD_DEFS = {
     entries: (v) => ({ fdm: v }),
     preview: (v) => String(v),
   },
-  'sift.screen': {
-    natural: (p) => [p.screenW, p.screenH],
-    random: () => pick(SCREEN_PRESETS),
-    parse: (text) => parseResolution(text),
-    entries: ([w, h]) => ({ sw: w, sh: h, fsw: w, fsh: h }),
-    preview: ([w, h]) => `${w}x${h}`,
-  },
-  'sift.window': {
-    natural: (p) => [p.outerW, p.outerH],
-    random: () => randomWindow(),
-    parse: (text) => parseWindowSize(text),
-    entries: ([w, h]) => ({ ow: w, oh: h }),
-    preview: ([w, h]) => `${w}x${h}`,
-  },
-  'sift.colorDepth': {
-    natural: (p) => p.colorDepth,
-    random: () => pick([24, 30]),
-    parse: (text) => { const n = Number(String(text).trim()); return COLOR_DEPTHS.includes(n) ? n : null; },
-    entries: (v) => ({ cd: v, fcd: v }),
+  'sift.sw': {
+    natural: (p) => p.screenW,
+    random: (ctx) => sampleBundle(ctx, 'screen', () => pick(SCREEN_PRESETS))[0],
+    parse: (text) => parseDimension(text, 800, 7680),
+    entries: (v) => ({ sw: v }),
     preview: (v) => String(v),
   },
-  'sift.touchPoints': {
+  'sift.sh': {
+    natural: (p) => p.screenH,
+    random: (ctx) => sampleBundle(ctx, 'screen', () => pick(SCREEN_PRESETS))[1],
+    parse: (text) => parseDimension(text, 600, 4320),
+    entries: (v) => ({ sh: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fsw': {
+    natural: (p) => p.screenW,
+    random: (ctx) => sampleBundle(ctx, 'screen', () => pick(SCREEN_PRESETS))[0],
+    parse: (text) => parseDimension(text, 800, 7680),
+    entries: (v) => ({ fsw: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fsh': {
+    natural: (p) => p.screenH,
+    random: (ctx) => sampleBundle(ctx, 'screen', () => pick(SCREEN_PRESETS))[1],
+    parse: (text) => parseDimension(text, 600, 4320),
+    entries: (v) => ({ fsh: v }),
+    preview: (v) => String(v),
+  },
+  'sift.ow': {
+    natural: (p) => p.outerW,
+    random: (ctx) => sampleBundle(ctx, 'window', () => randomWindow())[0],
+    parse: (text) => parseDimension(text, 200, 7680),
+    entries: (v) => ({ ow: v }),
+    preview: (v) => String(v),
+  },
+  'sift.oh': {
+    natural: (p) => p.outerH,
+    random: (ctx) => sampleBundle(ctx, 'window', () => randomWindow())[1],
+    parse: (text) => parseDimension(text, 200, 4320),
+    entries: (v) => ({ oh: v }),
+    preview: (v) => String(v),
+  },
+  'sift.cd': {
+    natural: (p) => p.colorDepth,
+    random: (ctx) => sampleBundle(ctx, 'colorDepth', () => pick([24, 30])),
+    parse: (text) => { const n = Number(String(text).trim()); return COLOR_DEPTHS.includes(n) ? n : null; },
+    entries: (v) => ({ cd: v }),
+    preview: (v) => String(v),
+  },
+  'sift.fcd': {
+    natural: (p) => p.colorDepth,
+    random: (ctx) => sampleBundle(ctx, 'colorDepth', () => pick([24, 30])),
+    parse: (text) => { const n = Number(String(text).trim()); return COLOR_DEPTHS.includes(n) ? n : null; },
+    entries: (v) => ({ fcd: v }),
+    preview: (v) => String(v),
+  },
+  'sift.tp': {
     natural: (p) => p.touchPoints,
-    random: () => pick([0, 0, 0, 1, 5, 10]),
+    random: (ctx) => sampleBundle(ctx, 'touchPoints', () => pick([0, 0, 0, 1, 5, 10])),
     parse: (text) => {
       const n = Number.parseInt(String(text).trim(), 10);
       return Number.isFinite(n) && n >= 0 && n <= 20 ? n : null;
     },
-    entries: (v) => ({ tp: v, ftp: v }),
+    entries: (v) => ({ tp: v }),
     preview: (v) => String(v),
   },
-  'sift.canvas': {
+  'sift.ftp': {
+    natural: (p) => p.touchPoints,
+    random: (ctx) => sampleBundle(ctx, 'touchPoints', () => pick([0, 0, 0, 1, 5, 10])),
+    parse: (text) => {
+      const n = Number.parseInt(String(text).trim(), 10);
+      return Number.isFinite(n) && n >= 0 && n <= 20 ? n : null;
+    },
+    entries: (v) => ({ ftp: v }),
+    preview: (v) => String(v),
+  },
+  'sift.cf': {
     natural: (p) => p.canvasHash,
     random: () => hex32(),
     parse: (text) => parseHashText(text),
     entries: (v) => ({ cf: v }),
     preview: (v) => String(v),
   },
-  'sift.audio': {
+  'sift.fad': {
     natural: (p) => p.audioHash,
     random: () => randomAudio(),
     parse: (text) => {
@@ -148,31 +215,35 @@ const FIELD_DEFS = {
     entries: (v) => ({ fad: v }),
     preview: (v) => String(v),
   },
-  'sift.gpu': {
+  'sift.fvch': {
     natural: (p) => p.gpuHash,
     random: () => hex32(),
     parse: (text) => parseHashText(text),
     entries: (v) => ({ fvch: v }),
     preview: (v) => String(v),
   },
-  'sift.math': {
+  'sift.fmf': {
     natural: (p) => p.mathHash,
     random: () => hex32(),
     parse: (text) => parseHashText(text),
     entries: (v) => ({ fmf: v }),
     preview: (v) => String(v),
   },
-  'sift.plugins': {
-    natural: (p) => ({ ph: p.pluginsHash, fph: p.pluginsStableHash }),
-    random: () => ({ ph: hex32(), fph: hex32() }),
-    parse: (text) => {
-      const ph = parseHashText(text);
-      return { ph, fph: md5('fph:' + ph) };
-    },
-    entries: (v) => ({ ph: v.ph, fph: v.fph }),
-    preview: (v) => String(v.ph),
+  'sift.ph': {
+    natural: (p) => p.pluginsHash,
+    random: (ctx) => sampleBundle(ctx, 'plugins', () => ({ ph: hex32(), fph: hex32() })).ph,
+    parse: (text) => parseHashText(text),
+    entries: (v) => ({ ph: v }),
+    preview: (v) => String(v),
   },
-  'sift.mime': {
+  'sift.fph': {
+    natural: (p) => p.pluginsStableHash,
+    random: (ctx) => sampleBundle(ctx, 'plugins', () => ({ ph: hex32(), fph: hex32() })).fph,
+    parse: (text) => parseHashText(text),
+    entries: (v) => ({ fph: v }),
+    preview: (v) => String(v),
+  },
+  'sift.mh': {
     natural: (p) => p.mimeHash,
     random: () => hex32(),
     parse: (text) => parseHashText(text),
@@ -252,12 +323,12 @@ function normalizeRuleLike(rule) {
   return { mode, value: String(rule && rule.value !== undefined && rule.value !== null ? rule.value : '') };
 }
 
-function resolveFieldValue(id, profile, rule) {
+function resolveFieldValue(id, profile, rule, ctx) {
   const def = FIELD_DEFS[id];
   if (!def || !profile) return undefined;
   const r = normalizeRuleLike(rule);
   if (r.mode === 'pass') return undefined;
-  if (r.mode === 'random') return def.random();
+  if (r.mode === 'random') return def.random(ctx);
   if (r.value.trim() !== '') {
     const parsed = def.parse(r.value);
     if (parsed !== null && parsed !== undefined) return parsed;
@@ -268,8 +339,9 @@ function resolveFieldValue(id, profile, rule) {
 function resolveValues(profile, rules) {
   const values = {};
   if (!profile) return values;
+  const ctx = {};
   for (const id of FIELD_IDS) {
-    const value = resolveFieldValue(id, profile, rules && rules[id]);
+    const value = resolveFieldValue(id, profile, rules && rules[id], ctx);
     if (value === undefined || value === null) continue;
     let entries;
     try { entries = FIELD_DEFS[id].entries(value); } catch { continue; }
@@ -336,6 +408,78 @@ function rewriteBeaconUrl(rawUrl, profile, rules) {
   return { changed: nextUrl !== raw, url: nextUrl, fields };
 }
 
+// Migrate the previous 13 grouped Sift rule ids to the per-query-key rules.
+const LEGACY_SIFT_FIELDS = {
+  'sift.uuid': ['sift.uu'],
+  'sift.cores': ['sift.hc', 'sift.fhc'],
+  'sift.memory': ['sift.fdm'],
+  'sift.screen': ['sift.sw', 'sift.sh', 'sift.fsw', 'sift.fsh'],
+  'sift.window': ['sift.ow', 'sift.oh'],
+  'sift.colorDepth': ['sift.cd', 'sift.fcd'],
+  'sift.touchPoints': ['sift.tp', 'sift.ftp'],
+  'sift.canvas': ['sift.cf'],
+  'sift.audio': ['sift.fad'],
+  'sift.gpu': ['sift.fvch'],
+  'sift.math': ['sift.fmf'],
+  'sift.plugins': ['sift.ph', 'sift.fph'],
+  'sift.mime': ['sift.mh'],
+};
+
+function legacyTargetRules(oldId, oldRule) {
+  const r = normalizeRuleLike(oldRule);
+  const ids = LEGACY_SIFT_FIELDS[oldId];
+  const same = (values) => ids.map((id, i) => [id, { mode: 'fixed', value: String(values[i]) }]);
+  const invalid = () => ids.map((id) => [id, { mode: 'fixed', value: '' }]);
+  if (r.mode !== 'fixed') return ids.map((id) => [id, { mode: r.mode, value: '' }]);
+  const raw = r.value.trim();
+  if (!raw) return invalid();
+  if (oldId === 'sift.uuid' || oldId === 'sift.memory' || oldId === 'sift.canvas'
+    || oldId === 'sift.audio' || oldId === 'sift.gpu' || oldId === 'sift.math' || oldId === 'sift.mime') {
+    return ids.map((id) => [id, { mode: 'fixed', value: raw }]);
+  }
+  if (oldId === 'sift.cores') {
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n >= 2 && n <= 64 ? same([n, n]) : invalid();
+  }
+  if (oldId === 'sift.screen') {
+    const pair = parseResolution(raw);
+    return pair ? same([pair[0], pair[1], pair[0], pair[1]]) : invalid();
+  }
+  if (oldId === 'sift.window') {
+    const pair = parseWindowSize(raw);
+    return pair ? same([pair[0], pair[1]]) : invalid();
+  }
+  if (oldId === 'sift.colorDepth') {
+    const n = Number(raw);
+    return COLOR_DEPTHS.includes(n) ? same([n, n]) : invalid();
+  }
+  if (oldId === 'sift.touchPoints') {
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n >= 0 && n <= 20 ? same([n, n]) : invalid();
+  }
+  if (oldId === 'sift.plugins') {
+    const ph = parseHashText(raw);
+    return same([ph, md5('fph:' + ph)]);
+  }
+  return invalid();
+}
+
+function migrateLegacySiftRules(rules) {
+  if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return rules;
+  const out = { ...rules };
+  let changed = false;
+  for (const oldId of Object.keys(LEGACY_SIFT_FIELDS)) {
+    if (!Object.prototype.hasOwnProperty.call(out, oldId)) continue;
+    const migrated = legacyTargetRules(oldId, out[oldId]);
+    delete out[oldId];
+    changed = true;
+    for (const [id, rule] of migrated) {
+      if (!Object.prototype.hasOwnProperty.call(out, id)) out[id] = rule;
+    }
+  }
+  return changed ? out : rules;
+}
+
 // Merge hardware values from the current generated rules into a stored profile
 // so the browser beacon and the CLI transformer always read the same values.
 function effectiveProfile(profile, rules) {
@@ -367,5 +511,5 @@ function profileSummary(profile) {
 
 module.exports = {
   createProfile, normalizeProfile, rewriteBeaconUrl, isBeaconUrl, profileSummary,
-  effectiveProfile, resolveFieldValue, resolveValues, naturalPreviews, FIELD_IDS,
+  effectiveProfile, resolveFieldValue, resolveValues, naturalPreviews, migrateLegacySiftRules, FIELD_IDS,
 };

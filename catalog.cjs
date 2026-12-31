@@ -805,104 +805,168 @@ const ITEMS = [
 
 const SIFT_ITEMS = [
   {
-    id: 'sift.uuid', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '设备 UUID', en: 'Device UUID' },
+    id: 'sift.uu', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '设备 UUID（uu）', en: 'Device UUID (uu)' },
     description: {
-      zh: 'Sift 的 uu 字段，也就是 __ssid cookie 里的设备标识；留空时使用当前 Sift 画像生成的 UUID，并同步写入 __ssid cookie。',
+      zh: 'Sift 信标的 uu 字段，也就是 __ssid cookie 里的设备标识；留空时使用当前 Sift 画像生成的 UUID，并同步写入 __ssid cookie。',
       en: 'Sift uu field, the device ID stored in the __ssid cookie. Empty uses the UUID from the current Sift profile and syncs it into __ssid.',
     },
   },
   {
-    id: 'sift.cores', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: 'CPU 线程数', en: 'CPU threads' },
+    id: 'sift.hc', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'CPU 线程数（hc）', en: 'CPU threads (hc)' },
     description: {
-      zh: 'Sift 的 hc / fhc 字段（hardwareConcurrency）。留空时跟随随机配置的 CPU 线程数，与 CLI 共用同一份硬件画像。',
-      en: 'Sift hc / fhc fields (hardwareConcurrency). Empty follows the generated CPU threads, shared with the CLI hardware profile.',
+      zh: 'Sift 的 hc 字段（hardwareConcurrency）；留空时跟随随机配置的 CPU 线程数，与 fhc、CLI 共用同一份硬件画像。',
+      en: 'Sift hc field (hardwareConcurrency). Empty follows the generated CPU threads, shared with fhc and the CLI profile.',
     },
   },
   {
-    id: 'sift.memory', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '内存容量', en: 'Memory' },
+    id: 'sift.fhc', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：CPU 线程数（fhc）', en: 'Stable signal: CPU threads (fhc)' },
     description: {
-      zh: 'Sift 的 fdm 字段（deviceMemory 档位，0.25 / 0.5 / 1 / 2 / 4 / 8 / 16 / 32 / 64 GB）。留空时跟随随机配置内存，与 CLI 的 constrainedMemory 同源。',
+      zh: 'Sift 的 fhc 字段（FingerprintJS 稳定信号 hardwareConcurrency）；留空时跟随同一份 CPU 线程数，通常应与 hc 保持一致。',
+      en: 'Sift fhc field (FingerprintJS stable hardwareConcurrency signal). Empty follows the same CPU threads and should normally match hc.',
+    },
+  },
+  {
+    id: 'sift.fdm', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '内存容量（fdm）', en: 'Memory (fdm)' },
+    description: {
+      zh: 'Sift 的 fdm 字段（deviceMemory 档位，0.25 / 0.5 / 1 / 2 / 4 / 8 / 16 / 32 / 64 GB）；留空时跟随随机配置内存，与 CLI 的 constrainedMemory 同源。',
       en: 'Sift fdm field (deviceMemory bucket, 0.25 / 0.5 / 1 / 2 / 4 / 8 / 16 / 32 / 64 GB). Empty follows the generated memory, same source as CLI constrainedMemory.',
     },
   },
   {
-    id: 'sift.screen', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '屏幕分辨率', en: 'Screen resolution' },
+    id: 'sift.sw', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '屏幕宽度（sw）', en: 'Screen width (sw)' },
     description: {
-      zh: 'Sift 的 sw / sh / fsw / fsh 字段，格式 宽x高。留空时跟随随机配置的显示器分辨率。',
-      en: 'Sift sw / sh / fsw / fsh fields in WIDTHxHEIGHT form. Empty follows the generated display resolution.',
+      zh: 'Sift 的 sw 字段（screen.width，单位像素）；留空时跟随随机配置的显示器宽度。',
+      en: 'Sift sw field (screen.width in pixels). Empty follows the generated display width.',
     },
   },
   {
-    id: 'sift.window', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '窗口尺寸', en: 'Window size' },
+    id: 'sift.sh', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '屏幕高度（sh）', en: 'Screen height (sh)' },
     description: {
-      zh: 'Sift 的 ow / oh 字段（outerWidth / outerHeight），格式 宽x高；会自动限制不超过同一次信标里的屏幕尺寸。',
-      en: 'Sift ow / oh fields (outerWidth / outerHeight) in WIDTHxHEIGHT form; clamped to the screen size reported in the same beacon.',
+      zh: 'Sift 的 sh 字段（screen.height，单位像素）；留空时跟随随机配置的显示器高度。',
+      en: 'Sift sh field (screen.height in pixels). Empty follows the generated display height.',
     },
   },
   {
-    id: 'sift.colorDepth', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '色深', en: 'Color depth' },
+    id: 'sift.fsw', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：屏幕宽度（fsw）', en: 'Stable signal: screen width (fsw)' },
     description: {
-      zh: 'Sift 的 cd / fcd 字段，可选 24 / 30 / 32。',
-      en: 'Sift cd / fcd fields; 24, 30 or 32.',
+      zh: 'Sift 的 fsw 字段（FingerprintJS screenResolution 宽度）；留空时跟随随机配置的显示器宽度，通常应与 sw 保持一致。',
+      en: 'Sift fsw field (FingerprintJS screenResolution width). Empty follows the same display width and should normally match sw.',
     },
   },
   {
-    id: 'sift.touchPoints', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '触控点数', en: 'Touch points' },
+    id: 'sift.fsh', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：屏幕高度（fsh）', en: 'Stable signal: screen height (fsh)' },
     description: {
-      zh: 'Sift 的 tp / ftp 字段（maxTouchPoints），普通桌面通常为 0。',
-      en: 'Sift tp / ftp fields (maxTouchPoints); 0 for an ordinary desktop.',
+      zh: 'Sift 的 fsh 字段（FingerprintJS screenResolution 高度）；留空时跟随随机配置的显示器高度，通常应与 sh 保持一致。',
+      en: 'Sift fsh field (FingerprintJS screenResolution height). Empty follows the same display height and should normally match sh.',
     },
   },
   {
-    id: 'sift.canvas', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: 'Canvas 哈希', en: 'Canvas hash' },
+    id: 'sift.ow', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '窗口宽度（ow）', en: 'Window width (ow)' },
     description: {
-      zh: 'Sift 的 cf 字段（canvas 指纹哈希）。手动值支持 32 位 hex，其他文本会按 MD5 处理。',
+      zh: 'Sift 的 ow 字段（outerWidth，单位像素）；留空时使用画像窗口宽度，并自动限制不超过同一次信标里的屏幕宽度。',
+      en: 'Sift ow field (outerWidth in pixels). Empty uses the profile window width and is clamped to the screen width in the same beacon.',
+    },
+  },
+  {
+    id: 'sift.oh', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '窗口高度（oh）', en: 'Window height (oh)' },
+    description: {
+      zh: 'Sift 的 oh 字段（outerHeight，单位像素）；留空时使用画像窗口高度，并自动限制不超过同一次信标里的屏幕高度。',
+      en: 'Sift oh field (outerHeight in pixels). Empty uses the profile window height and is clamped to the screen height in the same beacon.',
+    },
+  },
+  {
+    id: 'sift.cd', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '色深（cd）', en: 'Color depth (cd)' },
+    description: {
+      zh: 'Sift 的 cd 字段（screen.colorDepth），可选 24 / 30 / 32。',
+      en: 'Sift cd field (screen.colorDepth); 24, 30 or 32.',
+    },
+  },
+  {
+    id: 'sift.fcd', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：色深（fcd）', en: 'Stable signal: color depth (fcd)' },
+    description: {
+      zh: 'Sift 的 fcd 字段（FingerprintJS colorDepth）；留空时跟随画像色深，通常应与 cd 保持一致。',
+      en: 'Sift fcd field (FingerprintJS colorDepth). Empty follows the profile color depth and should normally match cd.',
+    },
+  },
+  {
+    id: 'sift.tp', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '触控点数（tp）', en: 'Touch points (tp)' },
+    description: {
+      zh: 'Sift 的 tp 字段（maxTouchPoints），普通桌面通常为 0。',
+      en: 'Sift tp field (maxTouchPoints); 0 for an ordinary desktop.',
+    },
+  },
+  {
+    id: 'sift.ftp', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：触控点数（ftp）', en: 'Stable signal: touch points (ftp)' },
+    description: {
+      zh: 'Sift 的 ftp 字段（FingerprintJS touchSupport.maxTouchPoints）；留空时跟随画像触控点数，通常应与 tp 保持一致。',
+      en: 'Sift ftp field (FingerprintJS touchSupport.maxTouchPoints). Empty follows the profile touch points and should normally match tp.',
+    },
+  },
+  {
+    id: 'sift.cf', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'Canvas 哈希（cf）', en: 'Canvas hash (cf)' },
+    description: {
+      zh: 'Sift 的 cf 字段（canvas 指纹哈希）；手动值支持 32 位 hex，其他文本会按 MD5 处理。',
       en: 'Sift cf field (canvas fingerprint hash). Manual values accept 32-hex; other text is MD5-hashed.',
     },
   },
   {
-    id: 'sift.audio', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '音频指纹', en: 'Audio fingerprint' },
+    id: 'sift.fad', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '音频指纹（fad）', en: 'Audio fingerprint (fad)' },
     description: {
       zh: 'Sift 的 fad 字段（OfflineAudioContext 音频指纹数值）。',
       en: 'Sift fad field (OfflineAudioContext audio fingerprint value).',
     },
   },
   {
-    id: 'sift.gpu', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: 'WebGL / GPU 哈希', en: 'WebGL / GPU hash' },
+    id: 'sift.fvch', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'WebGL / GPU 哈希（fvch）', en: 'WebGL / GPU hash (fvch)' },
     description: {
       zh: 'Sift 的 fvch 字段（WebGL 厂商与渲染器信息的 MD5 哈希）。',
       en: 'Sift fvch field (MD5 of the WebGL vendor and renderer).',
     },
   },
   {
-    id: 'sift.math', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '数学指纹哈希', en: 'Math fingerprint hash' },
+    id: 'sift.fmf', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '数学指纹哈希（fmf）', en: 'Math fingerprint hash (fmf)' },
     description: {
       zh: 'Sift 的 fmf 字段（数学函数计算结果哈希）。',
       en: 'Sift fmf field (hash of math-function results).',
     },
   },
   {
-    id: 'sift.plugins', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: '插件哈希', en: 'Plugins hash' },
+    id: 'sift.ph', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '插件哈希（ph）', en: 'Plugins hash (ph)' },
     description: {
-      zh: 'Sift 的 ph / fph 字段（浏览器插件列表哈希，两者分别生成不同的哈希）。',
-      en: 'Sift ph / fph fields (browser plugins hashes; generated as two different hashes).',
+      zh: 'Sift 的 ph 字段（pluginsSignal：插件 name / description / filename / length 的哈希）。',
+      en: 'Sift ph field (pluginsSignal: hash of plugin name / description / filename / length).',
     },
   },
   {
-    id: 'sift.mime', layer: 'sift', group: 'sift', kind: 'string', natural: true,
-    title: { zh: 'MIME 类型哈希', en: 'MIME types hash' },
+    id: 'sift.fph', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: '稳定信号：插件名哈希（fph）', en: 'Stable signal: plugin names hash (fph)' },
+    description: {
+      zh: 'Sift 的 fph 字段（FingerprintJS 插件名称列表哈希），与 ph 是两套不同的哈希。',
+      en: 'Sift fph field (FingerprintJS plugin names hash), a different hash from ph.',
+    },
+  },
+  {
+    id: 'sift.mh', layer: 'sift', group: 'sift', kind: 'string', natural: true,
+    title: { zh: 'MIME 类型哈希（mh）', en: 'MIME types hash (mh)' },
     description: {
       zh: 'Sift 的 mh 字段（浏览器 MIME 类型列表哈希）。',
       en: 'Sift mh field (browser MIME types hash).',
@@ -940,7 +1004,7 @@ const GROUPS = [
   { id: 'cli', platform: 'cli', title: { zh: 'CLI 上报字段（Claude Code）', en: 'CLI report fields (Claude Code)' },
     description: { zh: '控制 Claude Code CLI 上报改写：process 画像、env、tengu_init、CLI flags、权限字段和路径用户名；device_id、session_id、account_uuid 和 rh 保持原值。', en: 'Controls Claude Code CLI report rewriting: process profile, env, tengu_init, CLI flags, permission fields and path user names. device_id, session_id, account_uuid and rh are left unchanged.' } },
   { id: 'sift', platform: 'sift', module: 'sift', title: { zh: 'Sift 浏览器信标字段', en: 'Sift browser beacon fields' },
-    description: { zh: '逐项控制 Sift 1×1 GIF 信标里的设备字段：原样透传＝不改写；每次随机＝每次信标重新生成；手动固定＝固定为输入值（留空时使用与当前画像/CLI 同步的自然合成值）。账号、会话和页面字段不在此列表，始终保持原样。', en: 'Controls the device fields in the Sift 1×1 GIF beacon one by one: Passthrough leaves the original value; Random each time generates a new value per beacon; Manual value fixes the value (empty uses the natural synthetic value synced with the current profile/CLI). Account, session and page fields are not listed here and stay untouched.' } },
+    description: { zh: '逐项控制 Sift 1×1 GIF 信标中实际改写的 21 个设备字段：原样透传＝不改写；每次随机＝每次信标重新生成；手动固定＝固定为输入值（留空时使用与当前画像/CLI 同步的自然合成值）。其余账号、会话、页面与环境参数不在列表中，始终保持原样。', en: 'Controls the 21 device fields actually rewritten in the Sift 1×1 GIF beacon one by one: Passthrough leaves the original value; Random each time regenerates per beacon; Manual value fixes the value (empty uses the natural synthetic value synced with the profile/CLI). The other account, session, page and environment parameters are not listed and stay untouched.' } },
 ];
 
 function parseBool(text, fallback = false) {
